@@ -86,6 +86,7 @@ name: migration_georgia
 timezone: Asia/Tbilisi
 languages: [ru, en]
 city: Тбилиси
+city_id: 1965294
 
 queries:
   - Тбилиси
@@ -144,11 +145,12 @@ class ProjectProfile:
     queries: tuple[str, ...]
     groups: tuple[str, ...]
     city: str | None
+    city_id: int | None
     input_csv: Path
     output_dir: Path
     raw_dir: Path
     reports_dir: Path
-    relevance: RelevanceProfile
+    relevance: RelevanceProfile | None
     labels: LabelSet | None
     gazetteer: Gazetteer | None
     sentiment: SentimentLexicon | None

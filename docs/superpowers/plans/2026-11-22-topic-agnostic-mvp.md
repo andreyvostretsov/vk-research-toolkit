@@ -735,6 +735,7 @@ name: minimal
 timezone: UTC
 languages: [ru, en]
 city: null
+city_id: null
 queries: [тест]
 groups: []
 input_csv: input.csv
@@ -913,7 +914,7 @@ git commit -m "refactor: run analysis from project profile"
 **Interfaces:**
 - Consumes: `ProjectProfile`, `RelevanceProfile`, `VKCatalogSearcher`, `VKClient`, `evaluate_group`.
 - Produces: `SearchRow` (same fields as today); `prefilter(candidates, min_members, min_relevance, max_candidates, relevance_profile)`; `decide(activity, relevance, min_relevance)`; `run_discovery(profile, ...) -> list[SearchRow]`; `write_csv(rows, path)`.
-- `run_discovery` raises `ProfileError` when `profile.relevance` is `None`.
+- `run_discovery` raises `ProfileError` when `profile.relevance` is `None`; it uses `profile.city_id` when `--no-api` is set, so no token is needed for a project that declares `city_id`.
 
 - [ ] **Step 1: Write the failing tests**
 
@@ -1096,7 +1097,7 @@ Expected: FAIL with `ProfileError: ... project.yaml not found`.
 
 - [ ] **Step 3: Create the project and update docs**
 
-`project.yaml` uses the paths from the spec, `queries` copied from `queries.txt`, `groups: []`, `labels: labels.yaml`, `gazetteer: gazetteer.yaml`, `relevance: relevance.yaml`, `sentiment: sentiment.yaml`, and all analyses from the spec. Create `data/processed`, `data/output`, `data/raw/vk` as needed.
+`project.yaml` uses the paths from the spec, `queries` copied from `queries.txt`, `city: Тбилиси`, `city_id: 1965294`, `groups: []`, `labels: labels.yaml`, `gazetteer: gazetteer.yaml`, `relevance: relevance.yaml`, `sentiment: sentiment.yaml`, and all analyses from the spec. Create `data/processed`, `data/output`, `data/raw/vk` as needed.
 
 Update README:
 
