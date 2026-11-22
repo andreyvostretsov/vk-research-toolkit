@@ -19,6 +19,7 @@ from dotenv import load_dotenv
 
 from src.group_ranking import GroupMetrics, evaluate_group
 from src.group_relevance import RelevanceResult, score_relevance
+from src.profiles import ProfileError, RelevanceProfile
 from src.vk_collector import VKClient
 from src.vk_search import GroupCandidate, VKCatalogSearcher
 
@@ -55,8 +56,13 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--min-relevance",
         type=int,
-        default=25,
-        help="Drop candidates below this relevance score.",
+        default=None,
+        help="Drop candidates below this relevance score; defaults to the profile.",
+    )
+    parser.add_argument(
+        "--relevance-profile",
+        default="projects/migration_georgia/relevance.yaml",
+        help="YAML file with the relevance terms and weights.",
     )
     parser.add_argument(
         "--max-candidates",
@@ -100,6 +106,7 @@ def prefilter(
     min_members: int,
     min_relevance: int,
     max_candidates: int,
+    relevance_profile: RelevanceProfile,
 ) -> list[GroupCandidate]:
     ranked: list[tuple[int, GroupCandidate]] = []
     for candidate in candidates:
@@ -107,7 +114,7 @@ def prefilter(
             continue
         queries = candidate.query.split(" | ") if candidate.query else [""]
         relevance = max(
-            score_relevance(candidate.name, candidate.category, "", query).score
+            score_relevance(candidate.name, candidate.category, "", query, relevance_profile).score
             for query in queries
         )
         if relevance < min_relevance - 15:
@@ -124,6 +131,7 @@ def inspect_candidate(
     client: VKClient,
     candidate: GroupCandidate,
     count: int,
+    relevance_profile: RelevanceProfile,
 ) -> tuple[GroupMetrics, RelevanceResult, str]:
     payload = client.call(
         "groups.getById",
@@ -145,7 +153,16 @@ def inspect_candidate(
     metrics = evaluate_group(str(candidate.group_id), info, posts)
     queries = candidate.query.split(" | ") if candidate.query else [""]
     relevance = max(
-        (score_relevance(str(info.get("name", "")), candidate.category, description, query) for query in queries),
+        (
+            score_relevance(
+                str(info.get("name", "")),
+                candidate.category,
+                description,
+                query,
+                relevance_profile,
+            )
+            for query in queries
+        ),
         key=lambda result: result.score,
     )
     return metrics, relevance, description
@@ -230,6 +247,13 @@ def main() -> int:
         print(f"No queries. Fill {args.queries_file} or pass --query.", file=sys.stderr)
         return 2
 
+    try:
+        relevance_profile = RelevanceProfile.from_yaml(Path(args.relevance_profile))
+    except ProfileError as exc:
+        print(str(exc), file=sys.stderr)
+        return 2
+    min_relevance = args.min_relevance if args.min_relevance is not None else relevance_profile.min_score
+
     client = VKClient(token=token, api_version=os.getenv("VK_API_VERSION", "5.199")) if token else None
     city_id = args.city_id
     if city_id is None and client is not None:
@@ -247,7 +271,13 @@ def main() -> int:
     candidates = searcher.search_many(queries, city_id=city_id)
     print(f"Catalog candidates: {len(candidates)}")
 
-    selected = prefilter(candidates, args.min_members, args.min_relevance, args.max_candidates)
+    selected = prefilter(
+        candidates,
+        args.min_members,
+        min_relevance,
+        args.max_candidates,
+        relevance_profile,
+    )
     print(f"After name/category prefilter: {len(selected)}")
 
     rows: list[SearchRow] = []
@@ -257,7 +287,12 @@ def main() -> int:
         if args.no_api:
             queries = candidate.query.split(" | ")
             relevance = max(
-                (score_relevance(candidate.name, candidate.category, "", query) for query in queries),
+                (
+                    score_relevance(
+                        candidate.name, candidate.category, "", query, relevance_profile
+                    )
+                    for query in queries
+                ),
                 key=lambda result: result.score,
             )
             final = float(relevance.score)
@@ -265,11 +300,13 @@ def main() -> int:
             rows.append(SearchRow(candidate, relevance, None, final, verdict, ""))
             continue
         try:
-            metrics, relevance, description = inspect_candidate(client, candidate, args.count)
+            metrics, relevance, description = inspect_candidate(
+                client, candidate, args.count, relevance_profile
+            )
         except RuntimeError as exc:
             errors.append(f"{candidate.screen_name}: {exc}")
             continue
-        final, verdict = decide(metrics.score, relevance, args.min_relevance)
+        final, verdict = decide(metrics.score, relevance, min_relevance)
         rows.append(SearchRow(candidate, relevance, metrics, final, verdict, description))
 
     order = {"recommended": 0, "borderline": 1, "candidate": 2, "reject": 3}
