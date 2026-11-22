@@ -1,0 +1,147 @@
+# VK Migration Discourse Research
+
+Учебный исследовательский проект: сбор публичных данных VK и анализ дискурса
+русскоязычной миграции в Таиланде.
+
+Проект вырос из `D:\migration` (Migration Research Stand). Из исходного стенда
+перенесено только аналитическое ядро; веб-интерфейс, агенты, литературный поиск
+и discovery не используются.
+
+## Что уже есть
+
+- сборщик постов и комментариев VK (`scripts/collect_vk.py`);
+- чистка текста, определение языка, анонимизация автора;
+- агрегация в часовые документы или режим «одно сообщение = одна запись»;
+- baseline-темы (TF-IDF + KMeans), тональность, миграционные драйверы, топонимы Таиланда;
+- экспорт таблиц, JSON-метрик и графиков;
+- smoke-тесты пайплайна и сборщика.
+
+## Установка
+
+```powershell
+cd D:\vk_migration_research
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install --upgrade pip
+pip install -r requirements.txt
+```
+
+Опционально, для семантических эмбеддингов:
+
+```powershell
+pip install -r requirements-nlp.txt
+```
+
+## Настройка VK
+
+1. Создай приложение на [dev.vk.com](https://dev.vk.com).
+2. Получи пользовательский access token с правами `wall` и `groups`.
+3. Скопируй `.env.example` в `.env` и вставь токен:
+
+```text
+VK_TOKEN=...
+VK_API_VERSION=5.199
+```
+
+`.env` уже в `.gitignore`.
+
+## Сбор данных
+
+Пилот на одной группе за один месяц:
+
+```powershell
+python scripts\collect_vk.py --group https://vk.com/example --months 1 --max-posts 50
+```
+
+Несколько групп:
+
+```powershell
+python scripts\collect_vk.py `
+  --group https://vk.com/group_one `
+  --group https://vk.com/group_two `
+  --months 6 `
+  --max-posts 300
+```
+
+Результат:
+
+- `data/processed/vk_comments_full.csv` — все поля;
+- `data/processed/vk_comments.csv` — 4 колонки под пайплайн;
+- `data/processed/collection_log.json` — параметры сбора;
+- `data/raw/vk/<group>/comments.jsonl` — сырые комментарии.
+
+Перед сбором проверь группы вручную: комментарии должны быть открыты, группа —
+живая, тематика — релевантная. Список групп и критерии веди в
+`configs/groups.yaml`.
+
+## Запуск анализа
+
+```powershell
+python run_pipeline.py --config configs\config.yaml
+```
+
+Основные выходы в `data/output/`:
+
+- `documents_enriched.csv` — документы с темой, тональностью, драйвером, топонимами;
+- `topic_distribution.csv`, `temporal_dynamics.csv`, `group_comparison.csv`;
+- `migration_driver_distribution.csv`;
+- `toponym_frequency.csv`, `sentiment_per_toponym.csv`, `topics_per_toponym.csv`;
+- `metrics.json`, `topic_labels.json`, `config_resolved.json`;
+- `texts_by_toponym/` — выборки текстов по местам.
+
+## Режимы агрегации
+
+В `configs/config.yaml`:
+
+- `aggregation_mode: window` — часовые документы, как в исходном стенде;
+- `aggregation_mode: message` — одна строка на комментарий; лучше для анализа
+  авторов, мест и отдельных высказываний.
+
+Для чернового анализа на коротких комментариях начни с `message`, для тем —
+сравни оба режима.
+
+## Эмбеддинги
+
+- `tfidf` — по умолчанию, быстро, только scikit-learn;
+- `hash` — без зависимостей, только для smoke-тестов;
+- `sentence-transformers` — лучше для семантики, требует `requirements-nlp.txt`
+  и скачивания модели.
+
+## Тесты
+
+```powershell
+pytest -q
+```
+
+## Структура
+
+```text
+configs/        config.yaml, groups.yaml
+data/raw/       сырые ответы VK
+data/processed/ готовые CSV
+data/output/    таблицы и графики
+scripts/        collect_vk.py
+src/            сборщик и аналитический пайплайн
+tests/          smoke-тесты
+docs/           словарь данных и заметки
+reports/        черновики отчёта
+```
+
+## Ограничения baseline
+
+- тональность — маленький словарь, без контекста и отрицаний;
+- драйверы — regex по ключевым словам, а не понимание смысла;
+- темы — KMeans по TF-IDF, число тем фиксировано;
+- топонимы — словарь Таиланда, без NER и геокодирования;
+- выборка групп не репрезентативна для всех русскоязычных мигрантов;
+- VK API отдаёт только текущие комментарии; удалённые и закрытые недоступны.
+
+Эти ограничения нужно явно писать в отчёте. Следующие шаги — ручная разметка
+100–200 сообщений, проверка kappa/F1 и замена одного слоя (тональность, темы
+или топонимы) на более сильный метод.
+
+## Академическая честность
+
+Код проекта использует модули и идеи Migration Research Stand. При сдаче работы
+укажи это в разделе «Инструменты» и опиши, что именно было перенесено и что
+изменено.

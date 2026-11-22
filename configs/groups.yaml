@@ -1,0 +1,30 @@
+# Groups to collect. Replace examples with real public VK communities.
+#
+# You can pass a URL, @screen_name, or numeric id to the collector:
+#   python scripts/collect_vk.py --group https://vk.com/example --months 6
+#
+# Keep 3-5 active groups with open comments. Check manually before collecting.
+
+groups: []
+#  - https://vk.com/example_thailand
+#  - https://vk.com/example_bangkok
+
+search_queries:
+  - "Таиланд"
+  - "Бангкок"
+  - "Пхукет"
+  - "Паттайя"
+  - "релокация Таиланд"
+  - "русские в Таиланде"
+  - "жизнь в Таиланде"
+
+inclusion_criteria:
+  - "публичная группа"
+  - "комментарии открыты"
+  - "есть сообщения за выбранный период"
+  - "тематика: жизнь, переезд, адаптация в Таиланде"
+
+exclusion_criteria:
+  - "только реклама и объявления"
+  - "комментарии отключены"
+  - "нет активности за период"

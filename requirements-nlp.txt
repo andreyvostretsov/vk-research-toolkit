@@ -1,0 +1,2 @@
+# Optional: better multilingual embeddings and topic models.
+sentence-transformers>=2.6

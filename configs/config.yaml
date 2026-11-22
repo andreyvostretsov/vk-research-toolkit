@@ -1,0 +1,36 @@
+input_path: data/processed/vk_comments.csv
+input_paths:
+  - path: data/processed/vk_comments.csv
+    source: vk
+output_dir: data/output
+interim_dir: data/interim
+aggregation_mode: window  # "window" for chat-level topics, "message" for one row per comment
+time_window: 1h
+min_text_length: 5
+n_topics: 10
+embedding_model: sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2
+embedding_backend: tfidf  # tfidf | hash | sentence-transformers
+random_state: 42
+chunk_size: 100000
+anonymization_salt: change-me-before-real-data
+save_interim_parquet: true
+make_plots: true
+max_rows:
+language_detection:
+  backend: rule-based
+  fallback_backend: rule-based
+  target_languages:
+    - ru
+    - en
+    - th
+    - other
+  fasttext_model_path:
+sentiment:
+  backend: rule-based
+topic_model:
+  backend: kmeans
+  n_topics: 10
+  label_top_n: 8
+experiments:
+  temporal: month
+  group_comparison: true
