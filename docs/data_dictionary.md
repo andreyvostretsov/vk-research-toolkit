@@ -7,7 +7,7 @@
 | `comment_id` | int | VK comment id |
 | `post_id` | int | VK post id |
 | `parent_id` | int / empty | id of the comment this is a reply to |
-| `datetime` | string | `dd.mm.yyyy HH:MM:SS +0700`, Asia/Bangkok |
+| `datetime` | string | `dd.mm.yyyy HH:MM:SS +0400`, Asia/Tbilisi |
 | `author` | string | pseudonym `vk_user_<from_id>` |
 | `group` | string | community name |
 | `comment` | string | comment text, whitespace-normalized |
@@ -31,7 +31,7 @@ returned by the collector; useful for re-processing without another API call.
 
 ## Notes
 
-- VK timestamps are Unix UTC; the collector converts them to Bangkok time.
+- VK timestamps are Unix UTC; the collector converts them to Tbilisi time.
 - Author names are never stored; only numeric ids wrapped in a pseudonym.
 - Deleted comments, comments disabled by the community, and private groups are
   not recoverable through the public API.

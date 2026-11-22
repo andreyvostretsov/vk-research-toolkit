@@ -15,8 +15,8 @@ def test_parse_group_ref_accepts_url_and_at_name():
     assert parse_group_ref("-12345") == "12345"
 
 
-def test_format_vk_datetime_uses_bangkok_offset():
-    assert format_vk_datetime(1700000000) == "15.11.2023 05:13:20 +0700"
+def test_format_vk_datetime_uses_tbilisi_offset():
+    assert format_vk_datetime(1700000000) == "15.11.2023 02:13:20 +0400"
 
 
 def test_normalize_comment_keeps_reply_and_pseudonym():

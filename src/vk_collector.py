@@ -13,7 +13,7 @@ import pandas as pd
 import requests
 
 API_URL = "https://api.vk.com/method/"
-BANGKOK = ZoneInfo("Asia/Bangkok")
+TBILISI = ZoneInfo("Asia/Tbilisi")
 DEFAULT_API_VERSION = "5.199"
 
 
@@ -40,8 +40,8 @@ def parse_group_ref(value: str) -> str:
 
 
 def format_vk_datetime(timestamp: int | float) -> str:
-    """Convert a VK Unix timestamp (UTC) to the project's Bangkok datetime format."""
-    moment = datetime.fromtimestamp(int(timestamp), tz=timezone.utc).astimezone(BANGKOK)
+    """Convert a VK Unix timestamp (UTC) to the project's Tbilisi datetime format."""
+    moment = datetime.fromtimestamp(int(timestamp), tz=timezone.utc).astimezone(TBILISI)
     return moment.strftime("%d.%m.%Y %H:%M:%S %z")
 
 

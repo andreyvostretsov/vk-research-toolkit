@@ -6,10 +6,10 @@ from src.toponyms import add_toponyms_column, extract_toponyms, toponym_frequenc
 
 
 def test_extract_toponyms_finds_russian_and_english_aliases():
-    names = extract_toponyms("Живу в Бангкоке, ездил на Пхукет и в Паттайю")
-    assert "Bangkok" in names
-    assert "Phuket" in names
-    assert "Pattaya" in names
+    names = extract_toponyms("Живу в Тбилиси, ездил в Батуми и Рустави")
+    assert "Tbilisi" in names
+    assert "Batumi" in names
+    assert "Rustavi" in names
 
 
 def test_toponym_frequency_handles_empty_arrays():

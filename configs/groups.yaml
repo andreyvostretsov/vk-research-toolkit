@@ -6,23 +6,25 @@
 # Keep 3-5 active groups with open comments. Check manually before collecting.
 
 groups: []
-#  - https://vk.com/example_thailand
-#  - https://vk.com/example_bangkok
+#  - https://vk.com/example_tbilisi
+#  - https://vk.com/example_georgia
 
 search_queries:
-  - "Таиланд"
-  - "Бангкок"
-  - "Пхукет"
-  - "Паттайя"
-  - "релокация Таиланд"
-  - "русские в Таиланде"
-  - "жизнь в Таиланде"
+  - "Тбилиси"
+  - "Грузия"
+  - "Батуми"
+  - "релокация Грузия"
+  - "русские в Тбилиси"
+  - "жизнь в Тбилиси"
+  - "переезд в Грузию"
+  - "ВНЖ Грузия"
+  - "аренда Тбилиси"
 
 inclusion_criteria:
   - "публичная группа"
   - "комментарии открыты"
   - "есть сообщения за выбранный период"
-  - "тематика: жизнь, переезд, адаптация в Таиланде"
+  - "тематика: жизнь, переезд, адаптация в Грузии"
 
 exclusion_criteria:
   - "только реклама и объявления"
