@@ -1,0 +1,22 @@
+include:
+  - [переезд, 15]
+  - [работа, 5]
+exclude: [ресторан]
+geo_stems: [берлин]
+geo_query_terms: [берлин]
+category_penalties:
+  - [ресторан, 25]
+soft_penalties:
+  - [туризм, 10]
+wrong_place_markers:
+  - term: тбилисск
+    unless_any: [грузи]
+geo_name_bonus: 25
+geo_text_bonus: 15
+no_geo_penalty: 25
+no_geo_penalty_with_include: 10
+query_name_bonus: 25
+query_text_bonus: 10
+query_token_name_bonus: 6
+query_token_text_bonus: 2
+min_score: 25

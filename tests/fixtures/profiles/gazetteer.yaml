@@ -1,0 +1,5 @@
+entities:
+  Berlin:
+    type: city
+    parent: null
+    aliases: [berlin, берлин]
