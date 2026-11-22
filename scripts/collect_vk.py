@@ -39,7 +39,11 @@ def main() -> int:
         print("VK_TOKEN is not set. Put it into .env or pass --token.", file=sys.stderr)
         return 2
 
-    client = VKClient(token=token, delay=args.delay)
+    client = VKClient(
+        token=token,
+        api_version=os.getenv("VK_API_VERSION", "5.199"),
+        delay=args.delay,
+    )
     records = []
     logs = []
     for raw_ref in args.group:
