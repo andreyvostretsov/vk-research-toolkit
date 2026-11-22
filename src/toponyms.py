@@ -167,8 +167,26 @@ def _normalize_text(text: object) -> str:
     return re.sub(r"\s+", " ", str(text or "").lower()).strip()
 
 
+_CYRILLIC_VOWELS = "аеёиоуыэюя"
+
+
+def _alias_pattern(alias: str) -> re.Pattern[str]:
+    """Compile an alias, allowing common Russian case endings.
+
+    Russian place names in the corpus are inflected ("в Бангкоке", "на
+    Паттайю"), so exact aliases miss most mentions. For longer Cyrillic
+    aliases we match a stem plus up to three letters; short aliases stay
+    exact to avoid false positives.
+    """
+    normalized = _normalize_text(alias)
+    if re.search(r"[а-яё]", normalized) and len(normalized) >= 5:
+        stem = normalized[:-1] if normalized[-1] in _CYRILLIC_VOWELS else normalized
+        return re.compile(rf"(?<!\w){re.escape(stem)}[а-яё]{{0,3}}(?!\w)")
+    return re.compile(rf"(?<!\w){re.escape(normalized)}(?!\w)")
+
+
 _PATTERNS = {
-    name: tuple(re.compile(rf"(?<!\w){re.escape(_normalize_text(alias))}(?!\w)") for alias in aliases)
+    name: tuple(_alias_pattern(alias) for alias in aliases)
     for name, aliases in THAILAND_TOPONYMS.items()
 }
 
