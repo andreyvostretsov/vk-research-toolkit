@@ -1,0 +1,8 @@
+include:
+  - [переезд, 15]
+exclude: [ресторан]
+geo_stems: [берлин]
+geo_query_terms: [берлин]
+category_penalties: []
+soft_penalties: []
+wrong_place_markers: []

@@ -1,0 +1,26 @@
+name: minimal
+timezone: UTC
+languages: [ru, en]
+city: null
+city_id: null
+queries: [тест]
+groups: []
+input_csv: input.csv
+output_dir: output
+raw_dir: raw
+reports_dir: reports
+relevance: relevance.yaml
+labels: labels.yaml
+gazetteer: gazetteer.yaml
+sentiment: sentiment.yaml
+enrichment: [topics, sentiment, labels, entities]
+analysis: [topic_distribution, label_distribution, entity_frequency]
+runtime:
+  aggregation_mode: message
+  min_text_length: 2
+  n_topics: 2
+  embedding_backend: tfidf
+  random_state: 42
+  anonymization_salt: test
+  save_interim_parquet: false
+  make_plots: false

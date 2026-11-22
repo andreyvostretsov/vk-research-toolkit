@@ -1,0 +1,5 @@
+name: topic
+default: other
+labels:
+  pets: [кошка, собака]
+  finance: [кредит, банк]
