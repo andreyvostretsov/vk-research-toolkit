@@ -1,0 +1,61 @@
+name: migration_georgia
+timezone: Asia/Tbilisi
+languages: [ru, en]
+city: Тбилиси
+city_id: 1965294
+
+queries:
+  - Тбилиси
+  - Грузия
+  - общение
+  - чат
+  - помощь
+  - вопросы
+  - жизнь
+  - переезд
+  - релоканты Грузия
+  - ВНЖ Грузия
+  - русские
+  - соседи
+  - мамы
+  - дети
+  - подслушано
+
+groups: []
+input_csv: data/processed/vk_comments.csv
+output_dir: data/output
+raw_dir: data/raw/vk
+reports_dir: reports
+
+relevance: relevance.yaml
+labels: labels.yaml
+gazetteer: gazetteer.yaml
+sentiment: sentiment.yaml
+
+enrichment: [topics, sentiment, labels, entities]
+analysis:
+  - topic_distribution
+  - temporal_dynamics
+  - group_comparison
+  - label_distribution
+  - label_temporal
+  - label_by_group
+  - entity_frequency
+  - entity_by_group
+  - entity_sentiment
+  - entity_topics
+
+runtime:
+  aggregation_mode: message
+  time_window: 1h
+  min_text_length: 5
+  n_topics: 10
+  embedding_model: sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2
+  embedding_backend: tfidf
+  random_state: 42
+  chunk_size: 100000
+  anonymization_salt: change-me-before-real-data
+  save_interim_parquet: true
+  make_plots: true
+  max_rows:
+  label_top_n: 8

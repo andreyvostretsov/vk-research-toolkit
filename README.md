@@ -1,39 +1,35 @@
-# VK Migration Discourse Research
+# VK Research Toolkit
 
 Учебный исследовательский проект: сбор публичных данных VK и анализ дискурса
-русскоязычной миграции в Грузии (Тбилиси).
+без привязки к одной теме. Тема задаётся файлами проекта в `projects/<name>/`,
+а не правкой Python-кода.
 
-Проект вырос из `D:\migration` (Migration Research Stand). Из исходного стенда
-перенесено только аналитическое ядро; веб-интерфейс, агенты, литературный поиск
-и discovery не используются.
-
-Пример исследовательского вопроса: «Как в русскоязычных VK-сообществах Тбилиси
-обсуждают районы, аренду и легализацию: какие места оценивают положительно, какие
-проблемы называют и как это меняется во времени».
+Текущий профиль — русскоязычная миграция в Грузию (Тбилиси). Его можно
+использовать как пример и как основу для новой темы.
 
 ## Что уже есть
 
-- автоматический поиск сообществ по ключевым словам и фильтрация по активности;
-- сборщик постов и комментариев VK (`scripts/collect_vk.py`);
+- единый CLI: `discover`, `collect`, `analyze`;
+- автоматический поиск сообществ VK по ключевым словам;
+- сбор постов и комментариев;
 - чистка текста, определение языка, анонимизация автора;
-- агрегация в часовые документы или режим «одно сообщение = одна запись»;
-- baseline-темы (TF-IDF + KMeans), тональность, миграционные драйверы, топонимы Грузии;
+- темы (TF-IDF + KMeans), тональность, произвольные словарные метки и сущности;
 - экспорт таблиц, JSON-метрик и графиков;
-- smoke-тесты пайплайна и сборщика.
+- тесты на конфиг, профили, пайплайн, discovery и CLI.
 
 ## Установка
 
-```powershell
-cd D:\vk_migration_research
+```cmd
+cd /d D:\vk_migration_research
 python -m venv .venv
-.\.venv\Scripts\Activate.ps1
+.venv\Scripts\activate
 python -m pip install --upgrade pip
 pip install -r requirements.txt
 ```
 
 Опционально, для семантических эмбеддингов:
 
-```powershell
+```cmd
 pip install -r requirements-nlp.txt
 ```
 
@@ -42,7 +38,7 @@ pip install -r requirements-nlp.txt
 Для чтения публичных стен и комментариев достаточно **сервисного ключа**
 мини-приложения. Бизнес-аккаунт не нужен.
 
-1. Создай **мини-приложение** на [dev.vk.com](https://dev.vk.com).
+1. Создай мини-приложение на [dev.vk.com](https://dev.vk.com).
 2. Открой настройки приложения → **Разработка → Ключи доступа**.
 3. Скопируй **сервисный ключ**.
 4. Скопируй `.env.example` в `.env` и вставь ключ:
@@ -54,178 +50,192 @@ VK_API_VERSION=5.199
 
 `.env` уже в `.gitignore`.
 
-Проверка:
+## Быстрый старт
 
-```text
-https://api.vk.com/method/wall.get?owner_id=-22822305&count=3&access_token=КЛЮЧ&v=5.199
+Все команды выполняются из корня проекта.
+
+### 1. Найти сообщества
+
+```cmd
+.venv\Scripts\python.exe vk_research.py discover --project projects\migration_georgia
 ```
 
-## Автоматический поиск групп
+Скрипт берёт запросы и город из `projects/migration_georgia/project.yaml`,
+собирает карточки через открытый каталог VK, отбрасывает закрытые и явно
+нерелевантные сообщества, проверяет последние посты через API и пишет
+`projects/migration_georgia/reports/group_search_results.csv`.
 
-Официальный метод `groups.search` не работает с сервисным ключом
-(`Access denied`). Поэтому поиск идёт через открытый каталог сообществ VK:
-`https://vk.ru/groups?act=catalog`. Страница отдаётся без логина и содержит
-до 40 сообществ на один запрос.
+Только посмотреть кандидатов, без токена и без обращений к API:
 
-Базовый запуск:
-
-```powershell
-python scripts\search_vk_groups.py --city "Тбилиси"
+```cmd
+.venv\Scripts\python.exe vk_research.py discover --project projects\migration_georgia --no-api
 ```
-
-Скрипт:
-
-1. берёт запросы из `configs/search_queries.txt` (или `--query`);
-2. фильтрует город через `database.getCities` (по умолчанию Тбилиси);
-3. собирает карточки сообществ;
-4. отбрасывает закрытые, рекламные и туристические группы по названию и категории;
-5. считает тематическую релевантность;
-6. проверяет через API последние 30 постов: долю постов с комментариями,
-   среднее число комментариев, свежесть и размер;
-7. пишет `reports/group_search_results.csv` с пометками
-   `recommended` / `borderline` / `reject`.
-
-Итоговая оценка: `0.6 * активность + 0.4 * релевантность`. Порог
-`recommended` — релевантность 55+ и активность 45+; `borderline` —
-релевантность 28+ и активность 25+.
 
 Свои запросы:
 
-```powershell
-python scripts\search_vk_groups.py --city "Тбилиси" `
-  --query "релоканты Грузия" `
-  --query "ВНЖ Грузия" `
-  --query "Тбилиси помощь" `
+```cmd
+.venv\Scripts\python.exe vk_research.py discover --project projects\migration_georgia ^
+  --query "релоканты Грузия" ^
+  --query "ВНЖ Грузия" ^
   --max-candidates 40
 ```
 
-Только посмотреть, что нашлось, без обращений к API:
+Итоговая оценка: `0.6 * активность + 0.4 * релевантность`. Пометки
+`recommended` / `borderline` / `candidate` / `reject` — это фильтр, а не
+доказательство тематики. Перед сбором открой 2–3 группы и прочитай посты.
 
-```powershell
-python scripts\search_vk_groups.py --city-id 1965294 --no-api
-```
+### 2. Собрать данные
 
-`--city ""` отключает фильтр города. `--query` можно повторять; если запросы
-не заданы, используется файл.
-
-Важно: каталог VK отдаёт только первую страницу — до 40 сообществ на запрос.
-Поэтому несколько разных запросов дают больше кандидатов, чем один общий.
-Поиск VK нечёткий: в выдачу попадают рестораны, туры и группы из станицы
-Тбилисская. Скрипт их отсекает, но финальную проверку текстов постов всё равно
-нужно делать руками.
-
-## Ручное ранжирование известных групп
-
-Если ссылки уже есть, заполни `configs/group_candidates.txt` — по одной на
-строку — и запусти:
-
-```powershell
-python scripts\rank_vk_groups.py
-```
-
-Скрипт смотрит последние 30 постов, считает долю постов с комментариями,
-среднее число комментариев, свежесть и размер группы. Результат:
-`reports/group_candidates.csv` и пометки `recommended` / `borderline` / `reject`.
-
-Ориентир для отбора: публичная группа, посты за последние 1–2 месяца,
-комментарии хотя бы у 30% постов, в среднем 1+ комментарий на пост. После
-ранжирования всё равно открой 2–3 лучшие группы и прочитай тексты постов:
-алгоритм не отличает обсуждение от рекламы.
-
-## Сбор данных
-
-Пилот на одной группе за один месяц:
-
-```powershell
-python scripts\collect_vk.py --group https://vk.com/example --months 1 --max-posts 50
-```
-
-Несколько групп:
-
-```powershell
-python scripts\collect_vk.py `
-  --group https://vk.com/group_one `
-  --group https://vk.com/group_two `
-  --months 6 `
+```cmd
+.venv\Scripts\python.exe vk_research.py collect --project projects\migration_georgia ^
+  --group https://vk.com/overhearge ^
+  --group https://vk.com/overheard_tbilisi ^
+  --months 24 ^
   --max-posts 300
 ```
 
+Если `--group` не указан, берутся группы из `groups:` в `project.yaml`.
+
 Результат:
 
-- `data/processed/vk_comments_full.csv` — все поля;
-- `data/processed/vk_comments.csv` — 4 колонки под пайплайн;
-- `data/processed/collection_log.json` — параметры сбора;
-- `data/raw/vk/<group>/comments.jsonl` — сырые комментарии.
+- `projects/migration_georgia/data/processed/vk_comments_full.csv` — все поля;
+- `projects/migration_georgia/data/processed/vk_comments.csv` — 4 колонки
+  `datetime,author,group,comment` для пайплайна;
+- `projects/migration_georgia/data/processed/collection_log.json` — параметры;
+- `projects/migration_georgia/data/raw/vk/<group>/` — сырые JSON.
 
-Перед сбором проверь группы вручную: комментарии должны быть открыты, группа —
-живая, тематика — релевантная. Список групп и критерии веди в
-`configs/groups.yaml`.
+### 3. Запустить анализ
 
-## Запуск анализа
-
-```powershell
-python run_pipeline.py --config configs\config.yaml
+```cmd
+.venv\Scripts\python.exe vk_research.py analyze --project projects\migration_georgia
 ```
 
-Основные выходы в `data/output/`:
+Можно передать другой CSV:
 
-- `documents_enriched.csv` — документы с темой, тональностью, драйвером, топонимами;
+```cmd
+.venv\Scripts\python.exe vk_research.py analyze --project projects\migration_georgia --input путь\к\файлу.csv
+```
+
+## Новый проект
+
+Скопируй каталог и переименуй:
+
+```cmd
+xcopy /E /I projects\migration_georgia projects\my_topic
+```
+
+Затем отредактируй:
+
+- `project.yaml` — имя, запросы, город, пути, список этапов и анализов;
+- `labels.yaml` — свои категории и ключевые слова;
+- `gazetteer.yaml` — свои места или сущности;
+- `relevance.yaml` — что считать релевантным, что исключать;
+- `sentiment.yaml` — словари тональности.
+
+После этого запускай те же три команды с `--project projects\my_topic`.
+Python-код менять не нужно.
+
+### Как устроен `project.yaml`
+
+```yaml
+name: migration_georgia
+timezone: Asia/Tbilisi
+languages: [ru, en]
+city: Тбилиси
+city_id: 1965294
+
+queries: [Тбилиси, Грузия, переезд]
+groups: []
+
+input_csv: data/processed/vk_comments.csv
+output_dir: data/output
+raw_dir: data/raw/vk
+reports_dir: reports
+
+relevance: relevance.yaml
+labels: labels.yaml
+gazetteer: gazetteer.yaml
+sentiment: sentiment.yaml
+
+enrichment: [topics, sentiment, labels, entities]
+analysis: [topic_distribution, label_distribution, entity_frequency]
+
+runtime:
+  aggregation_mode: message
+  min_text_length: 5
+  n_topics: 10
+  embedding_backend: tfidf
+  random_state: 42
+```
+
+`labels`, `gazetteer` и `sentiment` можно не указывать, если соответствующий
+этап не включён. `topics` в MVP обязателен.
+
+## Выходы анализа
+
+В `data/output/`:
+
+- `documents_enriched.csv` — документы с темой, тональностью, метками и сущностями;
 - `topic_distribution.csv`, `temporal_dynamics.csv`, `group_comparison.csv`;
-- `migration_driver_distribution.csv`;
-- `toponym_frequency.csv`, `sentiment_per_toponym.csv`, `topics_per_toponym.csv`;
+- `label_<name>_distribution.csv`, `label_<name>_temporal.csv`,
+  `label_<name>_by_group.csv` — например, `label_driver_distribution.csv`;
+- `entity_frequency.csv`, `entity_by_group.csv`, `entity_sentiment.csv`,
+  `entity_topics.csv`;
 - `metrics.json`, `topic_labels.json`, `config_resolved.json`;
-- `texts_by_toponym/` — выборки текстов по местам.
+- `texts_by_entity/` — выборки текстов по сущностям.
 
 ## Режимы агрегации
 
-В `configs/config.yaml`:
+В `runtime` проекта:
 
-- `aggregation_mode: window` — часовые документы, как в исходном стенде;
-- `aggregation_mode: message` — одна строка на комментарий; лучше для анализа
-  авторов, мест и отдельных высказываний.
+- `aggregation_mode: window` — документы по часовым окнам;
+- `aggregation_mode: message` — одна строка на комментарий.
 
-Для чернового анализа на коротких комментариях начни с `message`, для тем —
+Для коротких комментариев и анализа авторов/мест лучше `message`, для тем —
 сравни оба режима.
 
 ## Эмбеддинги
 
 - `tfidf` — по умолчанию, быстро, только scikit-learn;
-- `hash` — без зависимостей, только для smoke-тестов;
-- `sentence-transformers` — лучше для семантики, требует `requirements-nlp.txt`
-  и скачивания модели.
+- `hash` — без зависимостей, для smoke-тестов;
+- `sentence-transformers` — семантика, требует `requirements-nlp.txt`.
 
 ## Тесты
 
-```powershell
-pytest -q
+```cmd
+.venv\Scripts\python.exe -m pytest -q
 ```
 
 ## Структура
 
 ```text
-configs/        config.yaml, groups.yaml, search_queries.txt, group_candidates.txt
-data/raw/       сырые ответы VK
-data/processed/ готовые CSV
-data/output/    таблицы и графики
-scripts/        search_vk_groups.py, collect_vk.py, rank_vk_groups.py, inspect_vk_group.py
-src/            сборщик и аналитический пайплайн
-tests/          smoke-тесты
-docs/           словарь данных и заметки
-reports/        черновики отчёта
+projects/<name>/    project.yaml, словари, данные и отчёты проекта
+src/                сборщик, профили, этапы и аналитический пайплайн
+scripts/            обёртки над старыми командами (устаревают)
+tests/              тесты
+docs/               словарь данных и проектные заметки
+configs/            старый конфиг (устарел)
 ```
+
+## Устаревшие команды
+
+Старые `configs/config.yaml`, `configs/groups.yaml`, `configs/search_queries.txt`
+и скрипты `scripts\collect_vk.py`, `scripts\search_vk_groups.py`,
+`scripts\rank_vk_groups.py`, `run_pipeline.py` оставлены для совместимости.
+Новые команды — только через `vk_research.py`.
 
 ## Ограничения baseline
 
 - тональность — маленький словарь, без контекста и отрицаний;
-- драйверы — regex по ключевым словам, а не понимание смысла;
+- метки — regex по ключевым словам, а не понимание смысла;
 - темы — KMeans по TF-IDF, число тем фиксировано;
-- топонимы — словарь Грузии, без NER и геокодирования;
-- выборка групп не репрезентативна для всех русскоязычных мигрантов;
-- VK API отдаёт только текущие комментарии; удалённые и закрытые недоступны.
+- сущности — словарь, без NER и геокодирования;
+- VK — единственный источник, без Telegram/YouTube;
+- выборка групп не репрезентативна;
+- VK API отдаёт только текущие комментарии.
 
 Эти ограничения нужно явно писать в отчёте. Следующие шаги — ручная разметка
-100–200 сообщений, проверка kappa/F1 и замена одного слоя (тональность, темы
-или топонимы) на более сильный метод.
+100–200 сообщений, проверка kappa/F1 и замена одного слоя на более сильный метод.
 
 ## Академическая честность
 

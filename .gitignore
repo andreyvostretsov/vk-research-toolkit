@@ -24,6 +24,20 @@ data/output/*
 # Generated reports
 reports/*.csv
 
+# Project data
+projects/*/data/raw/*
+!projects/*/data/raw/.gitkeep
+!projects/*/data/raw/vk/
+projects/*/data/raw/vk/*
+!projects/*/data/raw/vk/.gitkeep
+projects/*/data/interim/*
+!projects/*/data/interim/.gitkeep
+projects/*/data/processed/*
+!projects/*/data/processed/.gitkeep
+projects/*/data/output/*
+!projects/*/data/output/.gitkeep
+projects/*/reports/*.csv
+
 # Notebooks
 .ipynb_checkpoints/
 
