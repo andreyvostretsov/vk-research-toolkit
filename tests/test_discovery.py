@@ -72,4 +72,3 @@ def test_run_discovery_continues_after_group_error(monkeypatch, capsys):
     )
     assert [row.candidate.group_id for row in rows] == [2]
     assert "group unavailable" in capsys.readouterr().out
-
