@@ -54,6 +54,14 @@ def main() -> int:
     print("\n=== wall ===")
     print(f"wall count: {response.get('count') if isinstance(response, dict) else 'n/a'}")
     print(f"items returned: {len(items)}")
+    with_comments = sum(1 for post in items if int((post.get("comments") or {}).get("count", 0) or 0) > 0)
+    total_comments = sum(int((post.get("comments") or {}).get("count", 0) or 0) for post in items)
+    if items:
+        print(
+            f"posts with comments: {with_comments}/{len(items)}; "
+            f"total comments: {total_comments}; "
+            f"avg comments/post: {total_comments / len(items):.2f}"
+        )
     for post in items:
         date = datetime.fromtimestamp(int(post.get("date", 0)), tz=timezone.utc).astimezone(TBILISI)
         comments = int((post.get("comments") or {}).get("count", 0) or 0)
