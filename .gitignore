@@ -20,6 +20,9 @@ data/processed/*
 data/output/*
 !data/output/.gitkeep
 
+# Generated reports
+reports/*.csv
+
 # Notebooks
 .ipynb_checkpoints/
 
