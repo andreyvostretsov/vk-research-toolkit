@@ -1,26 +1,26 @@
-from __future__ import annotations
-
+import shutil
 from pathlib import Path
 
-from src.config import PipelineConfig
 from src.pipeline import run_pipeline
+from src.project import ProjectProfile
+
+FIXTURE = Path(__file__).parent / "fixtures" / "project_minimal"
 
 
 def test_pipeline_smoke(tmp_path: Path):
-    fixture = Path(__file__).parent / "fixtures" / "smoke.csv"
-    config = PipelineConfig(
-        input_path=str(fixture),
-        output_dir=str(tmp_path / "output"),
-        interim_dir=str(tmp_path / "interim"),
-        aggregation_mode="message",
-        min_text_length=2,
-        n_topics=2,
-        embedding_backend="tfidf",
-        save_interim_parquet=False,
-        make_plots=False,
-        random_state=42,
-    )
-    result = run_pipeline(config)
+    project = tmp_path / "project"
+    shutil.copytree(FIXTURE, project)
+    profile = ProjectProfile.from_yaml(project / "project.yaml")
+    result = run_pipeline(profile)
     assert len(result["documents"]) >= 1
-    assert (tmp_path / "output" / "documents_enriched.csv").exists()
-    assert (tmp_path / "output" / "metrics.json").exists()
+    assert (project / "output" / "documents_enriched.csv").exists()
+    assert (project / "output" / "metrics.json").exists()
+
+
+def test_empty_input_writes_empty_outputs(tmp_path: Path):
+    project = tmp_path / "project"
+    shutil.copytree(FIXTURE, project)
+    (project / "input.csv").write_text("datetime,author,group,comment\n", encoding="utf-8")
+    profile = ProjectProfile.from_yaml(project / "project.yaml")
+    run_pipeline(profile)
+    assert (project / "output" / "metrics.json").exists()

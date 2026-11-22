@@ -52,6 +52,46 @@ class PipelineConfig:
             config.n_topics = int(raw["topic_model"]["n_topics"])
         return config
 
+    @classmethod
+    def from_project(cls, profile: Any) -> "PipelineConfig":
+        runtime = profile.runtime
+        n_topics = int(runtime.get("n_topics", 10))
+        languages = [*profile.languages, "other"]
+        return cls(
+            input_path=str(profile.input_csv),
+            output_dir=str(profile.output_dir),
+            interim_dir=str(profile.root / "data" / "interim"),
+            aggregation_mode=str(runtime.get("aggregation_mode", "window")),
+            time_window=str(runtime.get("time_window", "1h")),
+            min_text_length=int(runtime.get("min_text_length", 5)),
+            n_topics=n_topics,
+            embedding_model=str(
+                runtime.get(
+                    "embedding_model",
+                    "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
+                )
+            ),
+            embedding_backend=str(runtime.get("embedding_backend", "tfidf")),
+            random_state=int(runtime.get("random_state", 42)),
+            chunk_size=int(runtime.get("chunk_size", 100_000)),
+            anonymization_salt=str(runtime.get("anonymization_salt", "local-dev-salt")),
+            save_interim_parquet=bool(runtime.get("save_interim_parquet", True)),
+            make_plots=bool(runtime.get("make_plots", True)),
+            max_rows=runtime.get("max_rows"),
+            language_detection={
+                "backend": str(runtime.get("language_backend", "rule-based")),
+                "fallback_backend": "rule-based",
+                "target_languages": languages,
+                "fasttext_model_path": runtime.get("fasttext_model_path"),
+            },
+            sentiment={},
+            topic_model={
+                "backend": "kmeans",
+                "n_topics": n_topics,
+                "label_top_n": int(runtime.get("label_top_n", 8)),
+            },
+        )
+
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)
 

@@ -6,7 +6,7 @@ from typing import Any
 
 import pandas as pd
 
-from .toponyms import export_texts_by_toponym
+from .gazetteer import export_texts_by_entity
 
 
 def export_results(
@@ -15,6 +15,7 @@ def export_results(
     metrics: dict[str, Any],
     topic_labels: dict[str, list[str]],
     config,
+    profile,
 ) -> None:
     output_dir = Path(config.output_dir)
     output_dir.mkdir(parents=True, exist_ok=True)
@@ -25,8 +26,16 @@ def export_results(
 
     _write_json(output_dir / "metrics.json", metrics)
     _write_json(output_dir / "topic_labels.json", topic_labels)
-    _write_json(output_dir / "config_resolved.json", config.to_dict())
-    export_texts_by_toponym(enriched_docs, output_dir, random_state=config.random_state)
+    resolved = {**profile.to_dict(), "config": config.to_dict()}
+    _write_json(output_dir / "config_resolved.json", resolved)
+
+    if "entities" in enriched_docs and profile.gazetteer is not None:
+        export_texts_by_entity(
+            enriched_docs,
+            profile.gazetteer,
+            output_dir,
+            random_state=config.random_state,
+        )
 
     if config.make_plots:
         export_plots(analysis_results, output_dir)

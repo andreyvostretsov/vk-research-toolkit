@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 
 from .aggregation import aggregate_messages
@@ -11,15 +12,15 @@ from .data_loader import load_csv
 from .embeddings import build_embeddings
 from .export import export_results
 from .language import add_language_column
-from .migration_drivers import add_migration_driver_column
 from .metrics import compute_metrics
 from .preprocess import preprocess_chunk
-from .sentiment import add_sentiment_column
-from .toponyms import add_toponyms_column
-from .topics import assign_topics, generate_topic_labels
+from .project import ProjectProfile
+from .stages import StageContext, run_stages
+from .topics import generate_topic_labels
 
 
-def run_pipeline(config: PipelineConfig) -> dict[str, object]:
+def run_pipeline(profile: ProjectProfile) -> dict[str, object]:
+    config = PipelineConfig.from_project(profile)
     config.ensure_directories()
     print(f"Input: {config.input_path}")
 
@@ -48,20 +49,30 @@ def run_pipeline(config: PipelineConfig) -> dict[str, object]:
     docs = aggregate_messages(messages, config.time_window, mode=config.aggregation_mode)
     print(f"Aggregated documents: {len(docs)}")
 
-    embeddings = build_embeddings(
-        docs["text"].tolist(),
-        model_name=config.embedding_model,
-        backend=config.embedding_backend,
+    if messages.empty:
+        embeddings = np.empty((0, 0))
+    else:
+        embeddings = build_embeddings(
+            docs["text"].tolist(),
+            model_name=config.embedding_model,
+            backend=config.embedding_backend,
+            random_state=config.random_state,
+        )
+
+    context = StageContext(
+        profile=profile,
+        embeddings=embeddings,
         random_state=config.random_state,
     )
-    enriched_docs = assign_topics(embeddings, docs, config.n_topics, config.random_state)
-    enriched_docs = add_sentiment_column(enriched_docs, config.sentiment)
-    enriched_docs = add_migration_driver_column(enriched_docs)
-    enriched_docs = add_toponyms_column(enriched_docs)
-    topic_labels = generate_topic_labels(enriched_docs, top_n=int(config.topic_model.get("label_top_n", 8)))
-    analysis_results = compute_analysis(enriched_docs)
-    metrics = compute_metrics(enriched_docs, embeddings, config, source_message_count=len(messages))
-    export_results(enriched_docs, analysis_results, metrics, topic_labels, config)
+    enriched_docs = run_stages(docs, list(profile.enrichment), context)
+    topic_labels = generate_topic_labels(
+        enriched_docs, top_n=int(config.topic_model.get("label_top_n", 8))
+    )
+    analysis_results = compute_analysis(enriched_docs, profile)
+    metrics = compute_metrics(
+        enriched_docs, embeddings, config, source_message_count=len(messages)
+    )
+    export_results(enriched_docs, analysis_results, metrics, topic_labels, config, profile)
 
     print(f"Coverage documents: {metrics['coverage']['documents']:.3f}")
     print(f"Coverage messages: {metrics['coverage']['messages']:.3f}")
