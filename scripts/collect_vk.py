@@ -15,7 +15,9 @@ from src.vk_collector import VKClient, collect_group, parse_group_ref, write_out
 
 
 def parse_args() -> argparse.Namespace:
-    parser = argparse.ArgumentParser(description="Collect public VK posts and comments.")
+    parser = argparse.ArgumentParser(
+        description="Deprecated: use 'python vk_research.py collect --project DIR' instead."
+    )
     parser.add_argument(
         "--group",
         action="append",
