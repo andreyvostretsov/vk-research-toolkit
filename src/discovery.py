@@ -197,7 +197,11 @@ def run_discovery(
             raise ProfileError(str(exc)) from exc
 
     searcher = VKCatalogSearcher(delay=delay)
-    candidates = searcher.search_many(selected_queries, city_id=city_id)
+    candidates = searcher.search_many(
+        selected_queries,
+        city_id=city_id,
+        fallback_stems=profile.relevance.geo_stems,
+    )
     selected = prefilter(
         candidates,
         min_members,

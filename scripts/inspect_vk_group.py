@@ -5,6 +5,7 @@ import os
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
@@ -16,7 +17,9 @@ if str(ROOT) not in sys.path:
 
 from dotenv import load_dotenv
 
-from src.vk_collector import TBILISI, VKClient, parse_group_ref
+from src.vk_collector import VKClient, parse_group_ref
+
+TBILISI = ZoneInfo("Asia/Tbilisi")
 
 
 def parse_args() -> argparse.Namespace:

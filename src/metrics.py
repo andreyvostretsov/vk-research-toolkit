@@ -43,6 +43,8 @@ def topic_stability(
     n_topics: int,
     random_state: int,
 ) -> dict[str, float | str]:
+    if len(labels) == 0:
+        return {"method": "adjusted_rand_score", "score": 0.0}
     if len(labels) < 2:
         return {"method": "adjusted_rand_score", "score": 1.0}
 

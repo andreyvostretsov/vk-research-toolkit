@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from src.vk_search import parse_search_page
+from src.vk_search import GroupCandidate, VKCatalogSearcher, parse_search_page
 
 SAMPLE = """
 <div id="results">
@@ -43,3 +43,19 @@ def test_parse_search_page_extracts_cards() -> None:
 
 def test_parse_empty_page() -> None:
     assert parse_search_page("<html></html>") == []
+
+
+def test_search_many_retries_geo_query_without_city(monkeypatch) -> None:
+    searcher = VKCatalogSearcher(delay=0)
+    calls: list[int | None] = []
+
+    def fake_search(query: str, city_id: int | None = None):
+        calls.append(city_id)
+        if city_id is None:
+            return [GroupCandidate(1, "berlin", "Берлин", "Общение", 1000, False, query)]
+        return []
+
+    monkeypatch.setattr(searcher, "search", fake_search)
+    merged = searcher.search_many(["Берлин"], city_id=123, fallback_stems=("берлин",))
+    assert [candidate.group_id for candidate in merged] == [1]
+    assert calls == [123, None]

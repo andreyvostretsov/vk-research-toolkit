@@ -8,14 +8,22 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, Iterable
 from urllib.parse import urlparse
-from zoneinfo import ZoneInfo
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 import pandas as pd
 import requests
 
 API_URL = "https://api.vk.com/method/"
-TBILISI = ZoneInfo("Asia/Tbilisi")
 DEFAULT_API_VERSION = "5.199"
+
+
+def _zone(value: str | ZoneInfo) -> ZoneInfo:
+    if isinstance(value, ZoneInfo):
+        return value
+    try:
+        return ZoneInfo(str(value))
+    except ZoneInfoNotFoundError as exc:
+        raise ValueError(f"Unknown timezone: {value!r}") from exc
 
 
 @dataclass
@@ -45,13 +53,23 @@ def parse_group_ref(value: str) -> str:
     return raw
 
 
-def format_vk_datetime(timestamp: int | float) -> str:
-    """Convert a VK Unix timestamp (UTC) to the project's Tbilisi datetime format."""
-    moment = datetime.fromtimestamp(int(timestamp), tz=timezone.utc).astimezone(TBILISI)
+def format_vk_datetime(
+    timestamp: int | float,
+    timezone_name: str | ZoneInfo = "Asia/Tbilisi",
+) -> str:
+    """Convert a VK Unix timestamp (UTC) to the project's datetime format."""
+    moment = datetime.fromtimestamp(int(timestamp), tz=timezone.utc).astimezone(
+        _zone(timezone_name)
+    )
     return moment.strftime("%d.%m.%Y %H:%M:%S %z")
 
 
-def normalize_comment(comment: dict[str, Any], group: GroupInfo, post: dict[str, Any]) -> dict[str, Any]:
+def normalize_comment(
+    comment: dict[str, Any],
+    group: GroupInfo,
+    post: dict[str, Any],
+    timezone_name: str | ZoneInfo = "Asia/Tbilisi",
+) -> dict[str, Any]:
     """Flatten one VK comment into the analysis schema."""
     post_id = int(post.get("id", 0))
     comment_id = int(comment.get("id", 0))
@@ -64,7 +82,7 @@ def normalize_comment(comment: dict[str, Any], group: GroupInfo, post: dict[str,
         "comment_id": comment_id,
         "post_id": post_id,
         "parent_id": int(parent) if parent else None,
-        "datetime": format_vk_datetime(comment.get("date", 0)),
+        "datetime": format_vk_datetime(comment.get("date", 0), timezone_name),
         "author": f"vk_user_{comment.get('from_id', 'unknown')}",
         "group": group.name,
         "comment": text,
@@ -104,6 +122,7 @@ class VKClient:
         api_version: str = DEFAULT_API_VERSION,
         delay: float = 0.34,
         timeout: int = 30,
+        timezone_name: str = "Asia/Tbilisi",
     ) -> None:
         if not token:
             raise ValueError("VK token is empty")
@@ -111,6 +130,7 @@ class VKClient:
         self.api_version = api_version
         self.delay = max(delay, 0.34)
         self.timeout = timeout
+        self.timezone = _zone(timezone_name)
         self.session = requests.Session()
 
     def call(self, method: str, **params: Any) -> Any:
@@ -230,7 +250,7 @@ def collect_group(
         posts.append(post)
         try:
             for comment in client.iter_comments(group, post):
-                records.append(normalize_comment(comment, group, post))
+                records.append(normalize_comment(comment, group, post, client.timezone))
                 comments_seen += 1
         except RuntimeError as exc:
             errors.append(f"post {post.get('id')}: {exc}")

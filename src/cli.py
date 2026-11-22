@@ -105,6 +105,7 @@ def _collect(profile: ProjectProfile, args: argparse.Namespace) -> int:
         token=token,
         api_version=os.getenv("VK_API_VERSION", "5.199"),
         delay=args.delay,
+        timezone_name=profile.timezone,
     )
     records = []
     logs = []
@@ -130,10 +131,13 @@ def _collect(profile: ProjectProfile, args: argparse.Namespace) -> int:
         logs.append(log)
         print(f"  posts={log['posts_seen']} comments={log['comments_seen']}")
 
+    if not records:
+        print("No data collected; existing files left untouched.", file=sys.stderr)
+        return 1
     paths = write_outputs(records, logs, profile.input_csv.parent, profile.raw_dir)
     print(f"Full table: {paths['full']}")
     print(f"Pipeline table: {paths['pipeline']}")
-    return 0 if records else 1
+    return 0
 
 
 def main(argv: list[str] | None = None) -> int:

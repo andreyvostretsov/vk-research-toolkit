@@ -49,7 +49,7 @@ def test_run_discovery_continues_after_group_error(monkeypatch, capsys):
     monkeypatch.setattr(
         VKCatalogSearcher,
         "search_many",
-        lambda self, queries, city_id=None: candidates,
+        lambda self, queries, city_id=None, fallback_stems=(): candidates,
     )
     metrics = evaluate_group(
         "2",

@@ -23,3 +23,30 @@ def test_analyze_runs_project(tmp_path):
 
 def test_missing_project_returns_2(tmp_path):
     assert main(["analyze", "--project", str(tmp_path / "missing")]) == 2
+
+
+def test_failed_collect_preserves_existing_files(tmp_path, monkeypatch):
+    project = tmp_path / "project"
+    shutil.copytree(FIXTURE, project)
+    target = project / "vk_comments.csv"
+    target.write_text("sentinel\n", encoding="utf-8")
+
+    monkeypatch.setattr("src.cli.VKClient", lambda **kwargs: object())
+
+    def fail(**kwargs):
+        raise RuntimeError("boom")
+
+    monkeypatch.setattr("src.cli.collect_group", fail)
+    code = main(
+        [
+            "collect",
+            "--project",
+            str(project),
+            "--group",
+            "https://vk.com/test",
+            "--token",
+            "test-token",
+        ]
+    )
+    assert code == 1
+    assert target.read_text(encoding="utf-8") == "sentinel\n"

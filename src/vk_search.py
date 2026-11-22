@@ -113,8 +113,12 @@ class VKCatalogSearcher:
         return candidates
 
     def search_many(
-        self, queries: Iterable[str], city_id: int | None = None
+        self,
+        queries: Iterable[str],
+        city_id: int | None = None,
+        fallback_stems: Iterable[str] = (),
     ) -> list[GroupCandidate]:
+        stems = tuple(fallback_stems)
         merged: dict[int, GroupCandidate] = {}
         for query in queries:
             normalized = query.strip()
@@ -122,8 +126,7 @@ class VKCatalogSearcher:
                 continue
             found = self.search(normalized, city_id=city_id)
             if not found and city_id and any(
-                stem in normalized.lower()
-                for stem in ("тбилис", "грузи", "батум", "кутаис", "кобулет")
+                stem in normalized.lower() for stem in stems
             ):
                 # A query with an explicit place name can return zero with the
                 # city filter because the community is not tagged with a city.

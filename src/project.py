@@ -3,7 +3,9 @@ from __future__ import annotations
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
+from .analysis import KNOWN_ANALYSES
 from .profiles import (
     Gazetteer,
     LabelSet,
@@ -14,6 +16,11 @@ from .profiles import (
     _strings,
 )
 from .stages import KNOWN_STAGES
+
+LABEL_ANALYSES = frozenset({"label_distribution", "label_temporal", "label_by_group"})
+ENTITY_ANALYSES = frozenset(
+    {"entity_frequency", "entity_by_group", "entity_sentiment", "entity_topics"}
+)
 
 
 def _resolve(root: Path, value: Any, default: str) -> Path:
@@ -61,6 +68,19 @@ class ProjectProfile:
         if not name:
             raise ProfileError(f"{target}: name is required")
 
+        timezone_name = str(data.get("timezone", "UTC"))
+        try:
+            ZoneInfo(timezone_name)
+        except ZoneInfoNotFoundError as exc:
+            raise ProfileError(f"{target}: unknown timezone: {timezone_name!r}") from exc
+
+        analysis = _strings(data.get("analysis"))
+        unknown_analysis = [name for name in analysis if name not in KNOWN_ANALYSES]
+        if unknown_analysis:
+            raise ProfileError(
+                f"{target}: unknown analysis: {', '.join(unknown_analysis)}"
+            )
+
         enrichment = _strings(data.get("enrichment") or ["topics"])
         unknown = [stage for stage in enrichment if stage not in KNOWN_STAGES]
         if unknown:
@@ -80,6 +100,19 @@ class ProjectProfile:
         if "entities" in enrichment and gazetteer is None:
             raise ProfileError(f"{target}: entities stage requires a gazetteer profile")
 
+        missing_labels = [name for name in analysis if name in LABEL_ANALYSES]
+        if missing_labels and labels is None:
+            raise ProfileError(
+                f"{target}: label analysis requires a labels profile: "
+                f"{', '.join(missing_labels)}"
+            )
+        missing_entities = [name for name in analysis if name in ENTITY_ANALYSES]
+        if missing_entities and gazetteer is None:
+            raise ProfileError(
+                f"{target}: entity analysis requires a gazetteer profile: "
+                f"{', '.join(missing_entities)}"
+            )
+
         raw_city_id = data.get("city_id")
         try:
             city_id = int(raw_city_id) if raw_city_id not in (None, "") else None
@@ -93,7 +126,7 @@ class ProjectProfile:
         return cls(
             name=name,
             root=root,
-            timezone=str(data.get("timezone", "UTC")),
+            timezone=timezone_name,
             languages=_strings(data.get("languages") or ["ru"]),
             queries=_strings(data.get("queries")),
             groups=_strings(data.get("groups")),
@@ -108,7 +141,7 @@ class ProjectProfile:
             gazetteer=gazetteer,
             sentiment=sentiment,
             enrichment=enrichment,
-            analysis=_strings(data.get("analysis")),
+            analysis=analysis,
             runtime=runtime,
         )
 

@@ -43,3 +43,62 @@ def test_enabled_labels_without_file_raises(tmp_path):
     (root / "labels.yaml").unlink()
     with pytest.raises(ProfileError, match="labels"):
         ProjectProfile.from_yaml(root / "project.yaml")
+
+
+def test_unknown_analysis_raises(tmp_path):
+    root = copy_project(tmp_path)
+    text = (root / "project.yaml").read_text(encoding="utf-8")
+    (root / "project.yaml").write_text(
+        text.replace(
+            "analysis: [topic_distribution, label_distribution, entity_frequency]",
+            "analysis: [magic]",
+        ),
+        encoding="utf-8",
+    )
+    with pytest.raises(ProfileError, match="magic"):
+        ProjectProfile.from_yaml(root / "project.yaml")
+
+
+def test_label_analysis_without_labels_raises(tmp_path):
+    root = copy_project(tmp_path)
+    text = (root / "project.yaml").read_text(encoding="utf-8")
+    text = text.replace("labels: labels.yaml\n", "labels: null\n")
+    text = text.replace(
+        "enrichment: [topics, sentiment, labels, entities]",
+        "enrichment: [topics, sentiment, entities]",
+    )
+    text = text.replace(
+        "analysis: [topic_distribution, label_distribution, entity_frequency]",
+        "analysis: [label_distribution]",
+    )
+    (root / "project.yaml").write_text(text, encoding="utf-8")
+    with pytest.raises(ProfileError, match="label_distribution"):
+        ProjectProfile.from_yaml(root / "project.yaml")
+
+
+def test_entity_analysis_without_gazetteer_raises(tmp_path):
+    root = copy_project(tmp_path)
+    text = (root / "project.yaml").read_text(encoding="utf-8")
+    text = text.replace("gazetteer: gazetteer.yaml\n", "gazetteer: null\n")
+    text = text.replace(
+        "enrichment: [topics, sentiment, labels, entities]",
+        "enrichment: [topics, sentiment, labels]",
+    )
+    text = text.replace(
+        "analysis: [topic_distribution, label_distribution, entity_frequency]",
+        "analysis: [entity_frequency]",
+    )
+    (root / "project.yaml").write_text(text, encoding="utf-8")
+    with pytest.raises(ProfileError, match="entity_frequency"):
+        ProjectProfile.from_yaml(root / "project.yaml")
+
+
+def test_unknown_timezone_raises(tmp_path):
+    root = copy_project(tmp_path)
+    text = (root / "project.yaml").read_text(encoding="utf-8")
+    (root / "project.yaml").write_text(
+        text.replace("timezone: UTC", "timezone: Mars/Olympus"),
+        encoding="utf-8",
+    )
+    with pytest.raises(ProfileError, match="timezone"):
+        ProjectProfile.from_yaml(root / "project.yaml")

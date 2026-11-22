@@ -28,6 +28,18 @@ def test_format_vk_datetime_uses_tbilisi_offset():
     assert format_vk_datetime(1700000000) == "15.11.2023 02:13:20 +0400"
 
 
+def test_format_vk_datetime_uses_requested_timezone():
+    assert format_vk_datetime(1700000000, "UTC") == "14.11.2023 22:13:20 +0000"
+
+
+def test_normalize_comment_uses_requested_timezone():
+    group = GroupInfo(group_id=123, name="Test group", screen_name="test")
+    post = {"id": 10, "text": "Post", "views": {"count": 100}}
+    comment = {"id": 55, "from_id": 777, "date": 1700000000, "text": "Text"}
+    row = normalize_comment(comment, group, post, "UTC")
+    assert row["datetime"] == "14.11.2023 22:13:20 +0000"
+
+
 def test_normalize_comment_keeps_reply_and_pseudonym():
     group = GroupInfo(group_id=123, name="Test group", screen_name="test")
     post = {"id": 10, "text": "Post", "views": {"count": 100}}
