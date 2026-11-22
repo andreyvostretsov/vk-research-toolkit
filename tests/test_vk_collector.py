@@ -15,6 +15,15 @@ def test_parse_group_ref_accepts_url_and_at_name():
     assert parse_group_ref("-12345") == "12345"
 
 
+def test_parse_group_ref_rejects_placeholder():
+    try:
+        parse_group_ref("https://vk.com/ГРУППА")
+    except ValueError as exc:
+        assert "Invalid VK group reference" in str(exc)
+    else:
+        raise AssertionError("placeholder should be rejected")
+
+
 def test_format_vk_datetime_uses_tbilisi_offset():
     assert format_vk_datetime(1700000000) == "15.11.2023 02:13:20 +0400"
 

@@ -47,7 +47,11 @@ def main() -> int:
     records = []
     logs = []
     for raw_ref in args.group:
-        ref = parse_group_ref(raw_ref)
+        try:
+            ref = parse_group_ref(raw_ref)
+        except ValueError as exc:
+            print(str(exc), file=sys.stderr)
+            return 2
         print(f"Collecting {ref} ...")
         group_records, log = collect_group(
             client=client,

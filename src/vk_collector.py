@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import re
 import time
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
@@ -36,6 +37,11 @@ def parse_group_ref(value: str) -> str:
     raw = raw.lstrip("@")
     if raw.startswith("-"):
         raw = raw[1:]
+    if not re.fullmatch(r"[A-Za-z0-9_.-]+", raw):
+        raise ValueError(
+            f"Invalid VK group reference: {value!r}. "
+            "Use a real URL like https://vk.com/group_name, not a placeholder."
+        )
     return raw
 
 
