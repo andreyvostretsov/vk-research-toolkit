@@ -59,6 +59,29 @@ VK_API_VERSION=5.199
 https://api.vk.com/method/wall.get?owner_id=-22822305&count=3&access_token=КЛЮЧ&v=5.199
 ```
 
+## Отбор групп
+
+Сервисный токен не умеет искать сообщества (`groups.search` возвращает
+`Access denied`), поэтому кандидатов находи вручную в поиске VK: раздел
+«Сообщества», запросы «Тбилиси», «Грузия», «релоканты», «жизнь в Тбилиси»,
+«Тбилиси вопросы», «Тбилиси мамы».
+
+Заполни `configs/group_candidates.txt` — по одной ссылке на строку — и запусти
+ранжирование:
+
+```powershell
+python scripts\rank_vk_groups.py
+```
+
+Скрипт смотрит последние 30 постов, считает долю постов с комментариями,
+среднее число комментариев, свежесть и размер группы. Результат:
+`reports/group_candidates.csv` и пометки `recommended` / `borderline` / `reject`.
+
+Ориентир для отбора: публичная группа, посты за последние 1–2 месяца,
+комментарии хотя бы у 30% постов, в среднем 1+ комментарий на пост. После
+ранжирования всё равно открой 2–3 лучшие группы и прочитай тексты постов:
+алгоритм не отличает обсуждение от рекламы.
+
 ## Сбор данных
 
 Пилот на одной группе за один месяц:
@@ -130,11 +153,11 @@ pytest -q
 ## Структура
 
 ```text
-configs/        config.yaml, groups.yaml
+configs/        config.yaml, groups.yaml, group_candidates.txt
 data/raw/       сырые ответы VK
 data/processed/ готовые CSV
 data/output/    таблицы и графики
-scripts/        collect_vk.py
+scripts/        collect_vk.py, rank_vk_groups.py, inspect_vk_group.py
 src/            сборщик и аналитический пайплайн
 tests/          smoke-тесты
 docs/           словарь данных и заметки

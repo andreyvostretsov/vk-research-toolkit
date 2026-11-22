@@ -1,0 +1,11 @@
+# Candidate VK communities for the Tbilisi/Georgia research sample.
+# One reference per line: URL, @screen_name, or numeric id.
+# Lines starting with # are ignored.
+#
+# Find them in VK: "Сообщества" -> search "Тбилиси" / "Грузия" / "релоканты".
+# Then paste 5-10 candidates here and run:
+#   .venv\Scripts\python.exe scripts\rank_vk_groups.py
+#
+# Example:
+# https://vk.com/example_tbilisi
+# https://vk.com/example_georgia
