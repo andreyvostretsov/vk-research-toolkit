@@ -251,6 +251,55 @@ def composition_figure(ads: pd.DataFrame) -> plt.Figure:
     return fig
 
 
+def drivers_figure(panel: pd.DataFrame, housing: pd.DataFrame) -> plt.Figure:
+    """Три панели: аренда против инфляции, ставки, ввод жилья по годам."""
+    fig, axes = plt.subplots(1, 3, figsize=(16, 4.6))
+
+    known = panel.dropna(subset=["cpi_index"]) if "cpi_index" in panel.columns else panel.iloc[0:0]
+    ax = axes[0]
+    if len(known):
+        base = known["rent_rub"].iloc[0]
+        ax.plot(known["month"], known["rent_rub"] / base * 100, marker="o", label="аренда")
+        ax.plot(known["month"], known["cpi_index"], marker=".", linestyle="--", label="инфляция")
+        ax.plot(
+            known["month"], known["rent_real_index"], marker=".", linestyle=":",
+            label="аренда в ценах 2022-01",
+        )
+        ax.legend(fontsize=8)
+    ax.set_title("Аренда и инфляция, 2022-01 = 100")
+    ax.tick_params(axis="x", rotation=90, labelsize=6)
+    ax.grid(alpha=0.3)
+
+    ax = axes[1]
+    if "key_rate_pct" in panel.columns:
+        ax.plot(panel["month"], panel["key_rate_pct"], marker=".", label="ключевая ставка")
+    if "mortgage_rate_pct" in panel.columns:
+        ax.plot(panel["month"], panel["mortgage_rate_pct"], marker=".", label="ипотека, край")
+    ax.legend(fontsize=8)
+    ax.set_title("Ставки, % годовых")
+    ax.tick_params(axis="x", rotation=90, labelsize=6)
+    ax.grid(alpha=0.3)
+
+    ax = axes[2]
+    yearly = (
+        panel.assign(year=panel["month"].str.slice(0, 4).astype(int))
+        .groupby("year", sort=True)["rent_rub"]
+        .agg(["mean", "count"])
+        .reset_index()
+    )
+    merged = yearly.merge(housing, on="year", how="inner")
+    if len(merged):
+        ax.bar(merged["year"], merged["housing_mln_m2"], color="#4c72b0", alpha=0.6)
+        ax.set_ylabel("введено жилья, млн кв. м")
+        twin = ax.twinx()
+        twin.plot(merged["year"], merged["mean"], marker="o", color="#c44e52")
+        twin.set_ylabel("аренда, руб./мес.")
+    ax.set_title("Ввод жилья и аренда по годам")
+    ax.set_xticks(merged["year"] if len(merged) else [])
+    ax.grid(alpha=0.3)
+    return fig
+
+
 def write_plots(ads: pd.DataFrame, out_dir: Path | str) -> list[Path]:
     """Четыре PNG: динамика, районы, сезонность, состав предложения."""
     target = Path(out_dir)

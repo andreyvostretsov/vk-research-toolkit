@@ -12,6 +12,7 @@ from src.rent.config import ConfigError
 from src.rent.report import (
     composition_figure,
     districts_figure,
+    drivers_figure,
     load_ads,
     monthly_figure,
     seasonality_figure,
@@ -61,6 +62,25 @@ def test_figures_return_figures_with_data():
     assert districts_figure(main).axes[0].get_lines()
     assert len(seasonality_figure(main).axes[0].patches) == 1
     assert composition_figure(many()).axes[0].get_lines()
+
+
+def test_drivers_figure_draws_three_panels():
+    panel = pd.DataFrame(
+        {
+            "month": ["2022-01", "2022-02", "2022-03"],
+            "rent_rub": [20_000.0, 21_000.0, 22_000.0],
+            "rent_index": [100.0, 105.0, 110.0],
+            "cpi_index": [100.0, 102.0, 104.0],
+            "rent_real_index": [100.0, 102.9, 105.8],
+            "key_rate_pct": [8.5, 9.5, 20.0],
+            "mortgage_rate_pct": [8.3, 8.5, 9.0],
+        }
+    )
+    housing = pd.DataFrame({"year": [2022], "housing_mln_m2": [1.396]})
+    fig = drivers_figure(panel, housing)
+    assert isinstance(fig, Figure)
+    assert len(fig.axes) == 4
+    assert fig.axes[0].get_lines()
 
 
 def sample():
