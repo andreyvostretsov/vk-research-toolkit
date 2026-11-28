@@ -177,8 +177,8 @@ def load_external(directory: Path | str) -> ExternalData:
 def monthly_panel(rent_index: pd.DataFrame, external: pd.DataFrame) -> pd.DataFrame:
     """Свести индекс аренды с внешними рядами, добавить инфляцию и приросты.
 
-    `cpi_index` — накопленная инфляция с первого месяца, где она известна;
-    `rent_real_index` — аренда в ценах этого первого месяца.
+    `cpi_index` — накопленная инфляция от первого известного месяца, этот месяц = 100;
+    `rent_real_index` — аренда в ценах того же месяца.
     """
     if rent_index.empty:
         return pd.DataFrame(columns=["month", "rent_rub"])
@@ -196,11 +196,13 @@ def monthly_panel(rent_index: pd.DataFrame, external: pd.DataFrame) -> pd.DataFr
     else:
         known = pd.Series(False, index=panel.index)
     if known.any():
-        cpi_index = (panel.loc[known, "cpi_pct_prev"] / 100).cumprod() * 100
-        panel.loc[known, "cpi_index"] = cpi_index.to_numpy()
+        # Первый известный месяц — база: аренда за него уже сложилась, поэтому его
+        # собственная инфляция в сравнение не входит.
+        index = (panel.loc[known, "cpi_pct_prev"] / 100).cumprod()
+        index = index / index.iloc[0] * 100
+        panel.loc[known, "cpi_index"] = index.to_numpy()
         base = panel.loc[known, "rent_rub"].iloc[0]
-        first_cpi = panel.loc[known, "cpi_index"].iloc[0]
-        panel["rent_real_index"] = (panel["rent_rub"] / base) / (panel["cpi_index"] / first_cpi) * 100
+        panel["rent_real_index"] = (panel["rent_rub"] / base) / (panel["cpi_index"] / 100) * 100
 
     for column in ("rent_rub", "key_rate_pct", "mortgage_rate_pct", "cpi_index", "rent_real_index"):
         if column in panel.columns:
