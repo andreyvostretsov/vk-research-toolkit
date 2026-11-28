@@ -61,6 +61,23 @@ def _read_rows(path: Path) -> list[dict[str, Any]]:
     return rows
 
 
+def read_posts(raw_dir: Path) -> list[dict[str, Any]]:
+    """Прочитать собранные посты из всех `*.jsonl` каталога."""
+    if not raw_dir.is_dir():
+        return []
+    posts: list[dict[str, Any]] = []
+    for path in sorted(raw_dir.glob("*.jsonl")):
+        for line in path.read_text(encoding="utf-8").splitlines():
+            line = line.strip()
+            if not line:
+                continue
+            try:
+                posts.append(json.loads(line))
+            except json.JSONDecodeError:
+                continue
+    return posts
+
+
 def _read_meta(path: Path) -> dict[str, Any]:
     if not path.is_file():
         return {}

@@ -5,10 +5,23 @@ from types import SimpleNamespace
 
 import pytest
 
-from src.rent.collect import collect_posts
+from src.rent.collect import collect_posts, read_posts
 from src.rent.config import load_rent_config
 
 FIXTURE = "tests/fixtures/rent/rent.yaml"
+
+
+def test_read_posts_skips_blank_and_broken_lines(tmp_path):
+    (tmp_path / "a.jsonl").write_text(
+        '{"post_id": 1}\n\n{ broken\n{"post_id": 2}\n', encoding="utf-8"
+    )
+    (tmp_path / "b.jsonl").write_text('{"post_id": 3}\n', encoding="utf-8")
+    posts = read_posts(tmp_path)
+    assert [post["post_id"] for post in posts] == [1, 2, 3]
+
+
+def test_read_posts_returns_empty_for_missing_dir(tmp_path):
+    assert read_posts(tmp_path / "nope") == []
 
 
 class FakeClient:

@@ -13,7 +13,7 @@ import pandas as pd
 
 from .aggregate import quality_report
 from .clean import build_ads
-from .collect import collect_posts
+from .collect import collect_posts, read_posts
 from .config import ConfigError, RentConfig, load_rent_config
 from .geo import GeoResolver
 from .report import unknown_streets_table, write_plots, write_readme, write_tables
@@ -39,20 +39,6 @@ def add_rent_parser(subparsers: Any) -> None:
 
     report = rent_sub.add_parser("report", help="ads.csv -> tables, plots, quality.json.")
     report.add_argument("--config", required=True, help="Path to rent.yaml.")
-
-
-def _read_posts(raw_dir: Path) -> list[dict[str, Any]]:
-    posts: list[dict[str, Any]] = []
-    for path in sorted(raw_dir.glob("*.jsonl")):
-        for line in path.read_text(encoding="utf-8").splitlines():
-            line = line.strip()
-            if not line:
-                continue
-            try:
-                posts.append(json.loads(line))
-            except json.JSONDecodeError:
-                continue
-    return posts
 
 
 def _collect(config: RentConfig, args: argparse.Namespace) -> int:
@@ -88,7 +74,7 @@ def _build(config: RentConfig) -> int:
     if not config.raw_dir.is_dir():
         print(f"Нет каталога с постами: {config.raw_dir}. Сначала запустите rent collect.", file=sys.stderr)
         return 2
-    posts = _read_posts(config.raw_dir)
+    posts = read_posts(config.raw_dir)
     if not posts:
         print(f"В {config.raw_dir} нет собранных постов. Сначала запустите rent collect.", file=sys.stderr)
         return 2
