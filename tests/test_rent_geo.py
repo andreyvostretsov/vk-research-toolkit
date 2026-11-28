@@ -1,0 +1,47 @@
+from src.rent.geo import DISTRICTS, GeoResolver, Place
+
+RESOLVER = GeoResolver(
+    streets={"ленина": "Центральный", "свободный": "Свердловский", "мира": "Центральный"},
+    microdistricts={"солнечный": "Советский", "академгородок": "Октябрьский"},
+    other_cities=("дивногорск", "сосновоборск", "емельяново"),
+)
+
+
+def test_explicit_district_wins():
+    place = RESOLVER.resolve("Октябрьский р-н, мкр. Солнечный, ул. Ленина 12")
+    assert place.district == "Октябрьский"
+    assert place.microdistrict == "Солнечный"
+    assert place.street == "Ленина"
+
+
+def test_microdistrict_rolls_up():
+    place = RESOLVER.resolve("Сдам студию, мкр. Солнечный")
+    assert (place.district, place.microdistrict) == ("Советский", "Солнечный")
+
+
+def test_street_dictionary():
+    place = RESOLVER.resolve("1-к квартира, ул. Свободный 12")
+    assert (place.district, place.street) == ("Свердловский", "Свободный")
+
+
+def test_other_city():
+    place = RESOLVER.resolve("Дивногорск, ул. Ленина 3")
+    assert place.in_city is False and place.district == "пригород"
+
+
+def test_no_address():
+    place = RESOLVER.resolve("Сдам уютную квартиру, звоните")
+    assert place == Place(district=None, microdistrict=None, street=None, in_city=None)
+
+
+def test_all_seven_districts_present():
+    assert len(DISTRICTS) == 7 and "Центральный" in DISTRICTS
+
+
+def test_from_csv(tmp_path):
+    (tmp_path / "streets.csv").write_text("street,district\nленина,Центральный\n", encoding="utf-8")
+    (tmp_path / "microdistricts.csv").write_text(
+        "microdistrict,district\nсолнечный,Советский\n", encoding="utf-8"
+    )
+    resolver = GeoResolver.from_csv(tmp_path / "streets.csv", tmp_path / "microdistricts.csv")
+    assert resolver.resolve("ул. Ленина").district == "Центральный"
