@@ -55,26 +55,45 @@ def _write_csv(frame: pd.DataFrame, path: Path) -> Path:
     return path
 
 
+def _clean_mask(ads: pd.DataFrame) -> pd.Series:
+    duplicates = ads["duplicate_of"] if "duplicate_of" in ads.columns else pd.Series([None] * len(ads))
+    in_city = ads["in_city"] if "in_city" in ads.columns else pd.Series([None] * len(ads))
+    return duplicates.isna() & (in_city != False)  # noqa: E712
+
+
 def _daily_subset(ads: pd.DataFrame) -> pd.DataFrame:
+    """Посуточная аренда: цена берётся из `price_daily_rub`, месячная не подмешивается."""
     if ads.empty:
         return ads
-    daily = ads["is_daily"] if "is_daily" in ads.columns else pd.Series([False] * len(ads))
     kind = ads["price_kind"] if "price_kind" in ads.columns else pd.Series(["unknown"] * len(ads))
-    per_day = ads["price_daily_rub"] if "price_daily_rub" in ads.columns else pd.Series([None] * len(ads))
-    return ads[daily.fillna(False).astype(bool) | (kind == "daily") | per_day.notna()]
+    per_day = (
+        pd.to_numeric(ads["price_daily_rub"], errors="coerce")
+        if "price_daily_rub" in ads.columns
+        else pd.Series([None] * len(ads))
+    )
+    subset = ads[((kind == "daily") | per_day.notna()) & _clean_mask(ads)].copy()
+    subset["price_rub"] = pd.to_numeric(
+        subset["price_daily_rub"] if "price_daily_rub" in subset.columns else None,
+        errors="coerce",
+    )
+    return subset[subset["price_rub"].notna()]
 
 
 def _rooms_subset(ads: pd.DataFrame) -> pd.DataFrame:
     if ads.empty or "segment" not in ads.columns:
         return ads.iloc[0:0]
-    return ads[ads["segment"] == "room"]
+    subset = ads[(ads["segment"] == "room") & _clean_mask(ads)]
+    return subset[pd.to_numeric(subset["price_rub"], errors="coerce").notna()]
 
 
 def _validation_table(ads: pd.DataFrame, optional_groups: Sequence[str]) -> pd.DataFrame:
+    """Сверка 2025–2026 по группам — на основной выборке, как и тренд."""
     if ads.empty or "group_screen" not in ads.columns:
         return pd.DataFrame(columns=VALIDATION_COLUMNS)
     months = set(VALIDATION_MONTHS)
-    frame = ads.copy()
+    frame = clean_ads(ads).copy()
+    if frame.empty:
+        return pd.DataFrame(columns=VALIDATION_COLUMNS)
     if "month" not in frame.columns:
         frame["month"] = pd.to_datetime(frame["date"], errors="coerce").dt.strftime("%Y-%m")
     frame = frame[frame["month"].isin(months)]

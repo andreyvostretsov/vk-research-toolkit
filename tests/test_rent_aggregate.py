@@ -72,6 +72,44 @@ def test_index_basket():
     assert table.loc[0, "n"] == 5
 
 
+def test_quality_months_below_threshold_uses_clean_sample():
+    rows = [dict(frame().iloc[0]) for _ in range(25)]
+    for index, row in enumerate(rows):
+        row["post_id"] = f"priced-{index}"
+        row["month"] = "2024-01"
+        row["price_rub"] = 30000 + index
+    empty = [dict(frame().iloc[0]) for _ in range(10)]
+    for index, row in enumerate(empty):
+        row["post_id"] = f"empty-{index}"
+        row["month"] = "2024-01"
+        row["price_rub"] = None
+        row["price_kind"] = "unknown"
+    report = quality_report(pd.DataFrame(rows + empty), posts_total=35)
+    assert report["months_below_threshold"] == ["2024-01"]
+
+
+def test_composition_skips_rows_without_price_or_period():
+    priced = [dict(frame().iloc[0]) for _ in range(5)]
+    for index, row in enumerate(priced):
+        row["post_id"] = f"priced-{index}"
+    empty = [dict(frame().iloc[0]) for _ in range(5)]
+    for index, row in enumerate(empty):
+        row["post_id"] = f"empty-{index}"
+        row["price_rub"] = None
+        row["price_kind"] = "unknown"
+        row["is_daily"] = False
+        row["price_daily_rub"] = None
+    table = composition_table(pd.DataFrame(priced + empty))
+    assert table.loc[0, "n"] == 5
+
+
+def test_quality_has_year_coverage_and_geo_conflicts():
+    report = quality_report(frame(), posts_total=100)
+    assert "parse_coverage_by_year" in report
+    assert "geo_conflicts" in report
+    assert report["parse_coverage_by_year"]["2024"]["ads"] == 8
+
+
 def test_quality_keys():
     report = quality_report(frame(), posts_total=100)
     for key in (

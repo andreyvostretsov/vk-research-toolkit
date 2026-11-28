@@ -61,6 +61,32 @@ def _read_rows(path: Path) -> list[dict[str, Any]]:
     return rows
 
 
+def _read_meta(path: Path) -> dict[str, Any]:
+    if not path.is_file():
+        return {}
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except json.JSONDecodeError:
+        return {}
+    return data if isinstance(data, dict) else {}
+
+
+def _repair_tail(path: Path) -> None:
+    """Убрать недописанную строку: иначе следующая страница склеится с обрывком."""
+    if not path.is_file() or path.stat().st_size == 0:
+        return
+    with path.open("rb+") as handle:
+        handle.seek(0, 2)
+        size = handle.tell()
+        handle.seek(max(0, size - 1_000_000))
+        chunk = handle.read()
+        cut = chunk.rfind(b"\n")
+        if cut == len(chunk) - 1:
+            return
+        keep = size - len(chunk) + cut + 1
+        handle.truncate(keep)
+
+
 def _write_rows(path: Path, rows: Iterable[dict[str, Any]]) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     text = "\n".join(json.dumps(row, ensure_ascii=False) for row in rows)
@@ -73,6 +99,7 @@ def _append_rows(path: Path, rows: Iterable[dict[str, Any]]) -> None:
     text = "\n".join(json.dumps(row, ensure_ascii=False) for row in rows)
     if not text:
         return
+    _repair_tail(path)
     with path.open("a", encoding="utf-8", newline="\n") as handle:
         handle.write(text + "\n")
 
@@ -95,15 +122,23 @@ def _collect_group(
 
     screen = _safe_name(str(getattr(group, "screen_name", ref) or ref))
     path = config.raw_dir / f"{screen}.jsonl"
-    if refresh and path.exists():
-        path.unlink()
+    meta_path = config.raw_dir / f"{screen}.meta.json"
+    if refresh:
+        for stale in (path, meta_path):
+            if stale.exists():
+                stale.unlink()
 
     # Клиент может отдать id группы как положительным, так и уже отрицательным.
     owner_id = -abs(int(group.group_id))
 
+    _repair_tail(path)
     rows = _read_rows(path)
-    offset = len(rows)
-    stored = len(rows)
+    known_ids = {row.get("post_id") for row in rows}
+    previous = _read_meta(meta_path)
+    # Смещение стены нельзя выводить из числа строк: посты вне периода и закреплённые
+    # пропускаются, но занимают место на стене. Храним, сколько позиций уже прочитано.
+    offset = int(previous.get("offset") or len(rows))
+    consumed = offset
 
     while offset < max_posts:
         try:
@@ -134,16 +169,21 @@ def _collect_group(
                 continue
             if created.date() > config.period.end:
                 continue
-            fresh.append(_row(post, screen, int(group.group_id), zone))
+            row = _row(post, screen, int(group.group_id), zone)
+            if row["post_id"] in known_ids:
+                continue
+            known_ids.add(row["post_id"])
+            fresh.append(row)
 
         if fresh:
             rows.extend(fresh)
-            stored += len(fresh)
             _append_rows(path, fresh)
         if reached_start:
+            consumed = offset + len(items)
             break
 
         offset += len(items)
+        consumed = offset
         if offset >= int((response or {}).get("count") or 0):
             break
 
@@ -156,8 +196,10 @@ def _collect_group(
         "screen": screen,
         "group_id": int(group.group_id),
         "count": len(rows),
+        "offset": consumed,
         "oldest_date": dates[0].isoformat() if dates else None,
         "newest_date": dates[-1].isoformat() if dates else None,
+        "oldest_post_id": rows[0].get("post_id") if rows else None,
         "optional": optional,
     }
     (config.raw_dir / f"{screen}.meta.json").write_text(

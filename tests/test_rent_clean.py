@@ -73,6 +73,73 @@ def test_near_duplicate_with_other_price_not_marked():
     assert pd.isna(mark_duplicates(df).loc[1, "duplicate_of"])
 
 
+def test_exact_duplicate_window_boundaries():
+    within = pd.DataFrame(
+        [
+            _ad(1, "2024-01-01", "Сдам 1-к 38 м² 30 000"),
+            _ad(2, "2024-01-31", "Сдам 1-к 38 м² 30 000"),
+        ]
+    )
+    outside = pd.DataFrame(
+        [
+            _ad(1, "2024-01-01", "Сдам 1-к 38 м² 30 000"),
+            _ad(2, "2024-02-01", "Сдам 1-к 38 м² 30 000"),
+        ]
+    )
+    assert mark_duplicates(within).loc[1, "duplicate_of"] == 1
+    assert pd.isna(mark_duplicates(outside).loc[1, "duplicate_of"])
+
+
+def test_near_duplicate_window_boundaries():
+    within = pd.DataFrame(
+        [
+            _ad(1, "2024-01-01", BASE_TEXT),
+            _ad(2, "2024-01-15", BASE_TEXT + " свет"),
+        ]
+    )
+    outside = pd.DataFrame(
+        [
+            _ad(1, "2024-01-01", BASE_TEXT),
+            _ad(2, "2024-01-16", BASE_TEXT + " свет"),
+        ]
+    )
+    assert mark_duplicates(within).loc[1, "duplicate_of"] == 1
+    assert pd.isna(mark_duplicates(outside).loc[1, "duplicate_of"])
+
+
+def test_build_ads_counts_dropped_flags():
+    resolver = GeoResolver(streets={}, microdistricts={})
+    posts = [
+        {"post_id": 1, "group_id": -1, "date": "2024-01-01T10:00:00+07:00",
+         "text": "Сдам 1-к 38 м², 30 000 в месяц"},
+        {"post_id": 2, "group_id": -1, "date": "2024-01-02T10:00:00+07:00",
+         "text": "Сниму 1-к до 30 000"},
+        {"post_id": 3, "group_id": -1, "date": "2024-01-03T10:00:00+07:00",
+         "text": "Продам 2-к 60 м², 6 500 000"},
+        {"post_id": 4, "group_id": -1, "date": "2024-01-04T10:00:00+07:00",
+         "text": "Сдам офис 100 м², 60 000"},
+    ]
+    stats = {}
+    build_ads(posts, resolver, None, stats=stats)
+    assert stats["dropped_is_demand"] == 1
+    assert stats["dropped_is_sale"] == 1
+    assert stats["dropped_is_commercial"] == 1
+    assert stats["kept"] == 1
+
+
+def test_build_ads_counts_geo_conflicts():
+    resolver = GeoResolver(
+        streets={}, microdistricts={"солнечный": "Советский"}
+    )
+    posts = [
+        {"post_id": 1, "group_id": -1, "date": "2024-01-01T10:00:00+07:00",
+         "text": "Сдам 1-к 38 м², Октябрьский р-н, мкр. Солнечный, 30 000 в месяц"},
+    ]
+    stats = {}
+    build_ads(posts, resolver, None, stats=stats)
+    assert stats["geo_conflicts"] == 1
+
+
 def test_build_ads_parses_and_joins_geo():
     resolver = GeoResolver(streets={"ленина": "Центральный"}, microdistricts={})
     posts = [

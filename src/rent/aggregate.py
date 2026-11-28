@@ -194,12 +194,19 @@ def _share(frame: pd.DataFrame, mask: pd.Series) -> float | None:
 
 
 def composition_table(ads: pd.DataFrame) -> pd.DataFrame:
-    """Доли студий, комнат, посуточных, «всё включено», собственников и агентств."""
+    """Доли студий, комнат, посуточных, «всё включено», собственников и агентств.
+
+    Знаменатель — объявления с ценой или периодом (spec §10.7), без дублей.
+    """
     frame = _with_month(ads)
     if frame.empty:
         return pd.DataFrame(columns=COMPOSITION_COLUMNS)
     duplicates = _column(frame, "duplicate_of", None)
-    frame = frame[duplicates.isna()]
+    has_price = pd.to_numeric(_column(frame, "price_rub"), errors="coerce").notna() | pd.to_numeric(
+        _column(frame, "price_daily_rub"), errors="coerce"
+    ).notna()
+    has_period = _column(frame, "price_kind", "unknown") != "unknown"
+    frame = frame[duplicates.isna() & (has_price | has_period)]
     if frame.empty:
         return pd.DataFrame(columns=COMPOSITION_COLUMNS)
     rows = []
@@ -256,6 +263,7 @@ def quality_report(
     ads: pd.DataFrame,
     posts_total: int,
     unknown_streets: Sequence[str] = (),
+    geo_conflicts: int = 0,
 ) -> dict[str, Any]:
     """Знаменатели и метрики покрытия: от всех постов, а не от очищенных."""
     frame = _with_month(ads)
@@ -281,7 +289,21 @@ def quality_report(
                 "both_share": _share_of(part, group_prices.notna() & group_area.notna()),
             }
 
-    monthly = monthly_table(frame)
+    by_year: dict[str, dict[str, float | None]] = {}
+    if not frame.empty:
+        years = frame["month"].astype(str).str.slice(0, 4)
+        for year, part in frame.groupby(years, sort=True):
+            year_prices = pd.to_numeric(_column(part, "price_rub"), errors="coerce")
+            year_area = pd.to_numeric(_column(part, "area_m2"), errors="coerce")
+            by_year[str(year)] = {
+                "ads": int(len(part)),
+                "price_share": _share_of(part, year_prices.notna()),
+                "area_share": _share_of(part, year_area.notna()),
+                "both_share": _share_of(part, year_prices.notna() & year_area.notna()),
+            }
+
+    # Месяцы считаем по основной выборке, иначе порог расходится с rent_monthly.csv.
+    monthly = monthly_table(clean_ads(frame))
     return {
         "posts_total": int(posts_total),
         "ads_total": int(len(frame)),
@@ -292,6 +314,8 @@ def quality_report(
         "district_coverage": coverage,
         "in_city_null_share": _share_of(frame, in_city.isna()),
         "parse_coverage_by_group": by_group,
+        "parse_coverage_by_year": by_year,
+        "geo_conflicts": int(geo_conflicts),
         "ads_per_month": {str(row["month"]): int(row["n"]) for _, row in monthly.iterrows()},
         "months_below_threshold": [str(m) for m in monthly.loc[monthly["below_threshold"], "month"]]
         if not monthly.empty

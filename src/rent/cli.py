@@ -94,11 +94,16 @@ def _build(config: RentConfig) -> int:
         return 2
 
     resolver = GeoResolver.from_csv(config.streets_csv, config.microdistricts_csv)
-    ads = build_ads(posts, resolver, config)
+    stats: dict[str, int] = {}
+    ads = build_ads(posts, resolver, config, stats=stats)
     config.out_dir.mkdir(parents=True, exist_ok=True)
     target = config.out_dir / ADS_FILE
     ads.to_csv(target, index=False, encoding="utf-8")
+    (config.out_dir / "build_stats.json").write_text(
+        json.dumps(stats, ensure_ascii=False, indent=2), encoding="utf-8"
+    )
     print(f"Постов: {len(posts)}; объявлений в таблице: {len(ads)}")
+    print(f"Отброшено: {stats}")
     print(f"Таблица: {target}")
     return 0
 
@@ -117,10 +122,21 @@ def _report(config: RentConfig) -> int:
         if line.strip()
     )
     unknown = unknown_streets_table(ads)
-    quality = quality_report(ads, posts_total=posts_total, unknown_streets=list(unknown["street"]))
+    stats_path = config.out_dir / "build_stats.json"
+    build_stats = (
+        json.loads(stats_path.read_text(encoding="utf-8")) if stats_path.is_file() else {}
+    )
+    quality = quality_report(
+        ads,
+        posts_total=posts_total,
+        unknown_streets=list(unknown["street"]),
+        geo_conflicts=int(build_stats.get("geo_conflicts", 0)),
+    )
     audit_path = config.out_dir / "audit_errors.json"
     if audit_path.is_file():
         quality["audit_errors"] = json.loads(audit_path.read_text(encoding="utf-8"))
+    if build_stats:
+        quality["dropped_by_flag"] = build_stats
     paths = write_tables(
         ads,
         config.out_dir,

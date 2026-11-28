@@ -34,6 +34,21 @@ def test_no_address():
     assert place == Place(district=None, microdistrict=None, street=None, in_city=None)
 
 
+def test_street_adjective_is_not_a_district():
+    place = RESOLVER.resolve("Сдам 1-к, ул. Октябрьская 5, 30 000")
+    assert place.district != "Октябрьский"
+
+
+def test_bare_word_in_prose_is_not_a_street():
+    place = RESOLVER.resolve("Сдам квартиру, мира и добра, 30 000")
+    assert (place.street, place.district, place.in_city) == (None, None, None)
+
+
+def test_street_before_house_number_is_recognized():
+    resolver = GeoResolver(streets={"семафорная": "Свердловский"}, microdistricts={})
+    assert resolver.resolve("Семафорная, 335а. Сдается студия").district == "Свердловский"
+
+
 def test_explicit_district_takes_first_mention():
     resolver = GeoResolver(streets={}, microdistricts={})
     place = resolver.resolve(

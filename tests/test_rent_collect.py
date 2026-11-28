@@ -79,6 +79,69 @@ def test_resume_starts_after_collected_rows(tmp_path):
     assert ids == [4, 5, 6]
 
 
+def test_resume_skips_consumed_offsets_even_when_posts_were_out_of_period(tmp_path):
+    cfg = _cfg(tmp_path)
+    first = FakeClient(
+        {
+            0: [
+                _post(9, datetime(2026, 11, 5, tzinfo=timezone.utc)),
+                _post(5, datetime(2026, 10, 1, tzinfo=timezone.utc)),
+                _post(4, datetime(2026, 9, 1, tzinfo=timezone.utc)),
+            ]
+        }
+    )
+    collect_posts(cfg, first)
+    meta = json.loads((tmp_path / "besposrednika_krsk.meta.json").read_text(encoding="utf-8"))
+    assert meta["count"] == 2 and meta["offset"] == 3
+
+    second = FakeClient({3: [_post(3, datetime(2026, 8, 1, tzinfo=timezone.utc))]})
+    collect_posts(cfg, second)
+    offsets = [call["offset"] for call in second.calls if call.get("owner_id") == -10]
+    assert offsets[0] == 3
+    ids = [
+        json.loads(line)["post_id"]
+        for line in (tmp_path / "besposrednika_krsk.jsonl").read_text(encoding="utf-8").splitlines()
+    ]
+    assert ids == [5, 4, 3]
+
+
+def test_rerun_does_not_duplicate_posts(tmp_path):
+    cfg = _cfg(tmp_path)
+    pages = {
+        0: [
+            _post(9, datetime(2026, 11, 5, tzinfo=timezone.utc)),
+            _post(5, datetime(2026, 10, 1, tzinfo=timezone.utc)),
+        ]
+    }
+    collect_posts(cfg, FakeClient(pages))
+    collect_posts(cfg, FakeClient(pages))
+    ids = [
+        json.loads(line)["post_id"]
+        for line in (tmp_path / "besposrednika_krsk.jsonl").read_text(encoding="utf-8").splitlines()
+    ]
+    assert sorted(ids) == [5]
+
+
+def test_append_repairs_truncated_line(tmp_path):
+    cfg = _cfg(tmp_path)
+    path = tmp_path / "besposrednika_krsk.jsonl"
+    row = {
+        "post_id": 5,
+        "group_id": -10,
+        "group_screen": "besposrednika_krsk",
+        "date": "2026-10-01T00:00:00+07:00",
+        "text": "Сдам",
+        "url": "",
+    }
+    path.write_text(json.dumps(row, ensure_ascii=False) + '\n{"post_id": 4, "gro', encoding="utf-8")
+
+    client = FakeClient({1: [_post(3, datetime(2026, 9, 1, tzinfo=timezone.utc))]})
+    collect_posts(cfg, client)
+    lines = path.read_text(encoding="utf-8").splitlines()
+    rows = [json.loads(line) for line in lines]
+    assert [item["post_id"] for item in rows] == [5, 3]
+
+
 def test_empty_page_does_not_raise(tmp_path):
     cfg = _cfg(tmp_path)
     client = FakeClient(

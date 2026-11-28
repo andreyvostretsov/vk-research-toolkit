@@ -90,8 +90,12 @@ COMMERCIAL_RE = re.compile(
     r"|коммерческ\w*|нежил\w*|торгов\w* площадь|производственн\w* помещени\w*"
     r"|помещение под"
 )
-SALE_RE = re.compile(r"продам\b|продаю\b|продажа|продается|продаётся|продаете|купить")
-DEMAND_RE = re.compile(r"сниму\b|снимем\b|снимаю\b|снять\b|ищу\b|подберу\b|нужна квартира")
+SALE_RE = re.compile(r"продам\b|продаю\b|продажа|продается|продаётся|продаются|купить")
+DEMAND_RE = re.compile(
+    r"сниму\b|снимем\b|снимаю\b|снимаем\b|снимает\b|снимет\b"
+    r"|ищу\s+(?:квартир\w*|жил\w*|студи\w*|дом\w*)|нужна\s+(?:квартир\w*|студи\w*)"
+    r"|подберу\b"
+)
 
 
 @dataclass(frozen=True)
@@ -291,6 +295,17 @@ def _best(candidates: list[_Candidate]) -> _Candidate:
     return min(clean or candidates, key=lambda item: (item.distance, item.start))
 
 
+NEGATED_DAILY_RE = re.compile(r"посуточно\s+не\b|не\s+посуточно|не\s+сдаю\s+посуточно|без\s+посуточн\w*")
+
+
+def _daily_flag(low: str, price_kind: str) -> bool:
+    if price_kind == "daily":
+        return True
+    if NEGATED_DAILY_RE.search(low):
+        return False
+    return bool(DAILY_MARKER_RE.search(low))
+
+
 def parse_ad(
     text: str,
     *,
@@ -331,9 +346,25 @@ def parse_ad(
     if strong:
         chosen = min(strong, key=lambda item: (item.mark != "monthly", item.intent, item.start))
         price_raw = chosen.raw
-        if chosen.mark == "daily":
+        if chosen.mark == "daily" and DAILY_MIN <= chosen.value <= daily_max:
             price_daily_rub = chosen.value
             price_kind = "daily"
+            monthly_side = [
+                c
+                for c in strong
+                if c is not chosen and c.mark != "daily" and monthly_min <= c.value <= monthly_max
+            ]
+            if monthly_side:
+                price_rub = min(monthly_side, key=lambda item: item.intent).value
+                price_kind = "monthly"
+                price_inferred = True
+        elif chosen.mark == "daily":
+            # «20 000 в сутки» при суточном диапазоне 500–15 000 — это месячная ставка.
+            price_rub = chosen.value
+            price_kind = "monthly"
+            price_inferred = True
+            if daily:
+                price_daily_rub = _best(daily).value
         else:
             price_rub = chosen.value
             price_kind = "monthly"
@@ -387,13 +418,13 @@ def parse_ad(
         area_m2=area,
         rooms=rooms,
         segment=segment,
-        is_daily=price_kind == "daily" or bool(DAILY_MARKER_RE.search(low)),
+        is_daily=_daily_flag(low, price_kind),
         utilities_included=bool(UTILITIES_RE.search(low)),
-        deposit=bool(DEPOSIT_RE.search(low)),
+        deposit=_has_flag(low, DEPOSIT_RE, ("без ", "не ")),
         owner_claim=_has_flag(low, OWNER_RE, ("не ",)),
         agent_claim=_has_flag(low, AGENT_RE, ("не ", "без ")),
         is_commercial=bool(COMMERCIAL_RE.search(low)),
-        is_sale=bool(SALE_RE.search(low)),
+        is_sale=_has_flag(low, SALE_RE, ("не ",)),
         is_demand=bool(DEMAND_RE.search(low)),
         parse_confidence=confidence,
     )

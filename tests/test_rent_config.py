@@ -26,6 +26,15 @@ def test_loads_period_groups_and_resolves_paths():
     assert cfg.monthly_price_min == 3000
 
 
+def test_paths_resolve_relative_to_config_file():
+    from pathlib import Path
+
+    cfg = load_rent_config(FIXTURE)
+    expected = (Path(FIXTURE).parent / "data/rent/streets.csv").resolve()
+    assert cfg.streets_csv == expected
+    assert cfg.out_dir == (Path(FIXTURE).parent / "data/rent/out").resolve()
+
+
 def test_rejects_unknown_timezone(tmp_path):
     bad = tmp_path / "rent.yaml"
     bad.write_text(FIXTURE_TEXT.replace("Asia/Krasnoyarsk", "Mars/Olympus"), encoding="utf-8")

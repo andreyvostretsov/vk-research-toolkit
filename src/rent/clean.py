@@ -194,14 +194,25 @@ def build_ads(
     posts: Iterable[dict],
     resolver: GeoResolver,
     config: RentConfig | None = None,
+    *,
+    stats: dict[str, int] | None = None,
 ) -> pd.DataFrame:
-    """Строки JSONL → таблица объявлений жилой аренды."""
+    """Строки JSONL → таблица объявлений жилой аренды.
+
+    `stats` заполняется счётчиками отброшенных постов, чтобы потери были видны
+    в `quality.json`, а не исчезали молча.
+    """
     monthly_min = config.monthly_price_min if config else 3000
     monthly_max = config.monthly_price_max if config else 500000
     area_min = config.area_min if config else 8.0
     area_max = config.area_max if config else 300.0
 
     rows: list[dict[str, Any]] = []
+    counters = stats if stats is not None else {}
+    counters.setdefault("kept", 0)
+    counters.setdefault("geo_conflicts", 0)
+    for key in ("dropped_is_commercial", "dropped_is_sale", "dropped_is_demand"):
+        counters.setdefault(key, 0)
     for post in posts:
         text = " ".join(str(post.get("text") or "").split())[:TEXT_LIMIT]
         parsed = parse_ad(
@@ -212,8 +223,21 @@ def build_ads(
             area_max=area_max,
         )
         if parsed.is_commercial or parsed.is_sale or parsed.is_demand:
+            if parsed.is_commercial:
+                counters["dropped_is_commercial"] += 1
+            if parsed.is_sale:
+                counters["dropped_is_sale"] += 1
+            if parsed.is_demand:
+                counters["dropped_is_demand"] += 1
             continue
+        counters["kept"] += 1
         place = resolver.resolve(text)
+        if place.microdistrict and place.district:
+            parent = resolver.microdistricts.get(
+                " ".join(place.microdistrict.split()).lower().replace("ё", "е")
+            )
+            if parent and parent != place.district:
+                counters["geo_conflicts"] = counters.get("geo_conflicts", 0) + 1
         date = _timestamp(post.get("date"))
         rows.append(
             {

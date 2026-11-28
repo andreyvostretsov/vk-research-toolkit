@@ -67,12 +67,21 @@ def _titled(value: str) -> str:
 
 
 def _district_stems() -> dict[re.Pattern[str], str]:
-    """Падежи: «в Центральном районе», «Октябрьский р-н» — отличаются окончанием."""
+    """Район требует контекста: «Октябрьский р-н» или «в Октябрьском районе».
+
+    Без маркера «Октябрьская улица» превращалась бы в Октябрьский район.
+    """
     stems: dict[re.Pattern[str], str] = {}
     for name in DISTRICTS:
         low = name.lower()
         stem = low[:-2] if low.endswith(("ий", "ый")) else low
-        stems[re.compile(rf"(?<!\w){re.escape(stem)}\w*")] = name
+        patterns = (
+            rf"(?<!\w){re.escape(stem)}\w*[\s,]*р-?н\b",
+            rf"(?<!\w){re.escape(stem)}\w*[\s,]+район\w*",
+            rf"район\w*[\s:,]+{re.escape(stem)}\w*",
+            rf"р-?н[\s:,]+{re.escape(stem)}\w*",
+        )
+        stems[re.compile("|".join(patterns))] = name
     return stems
 
 
@@ -111,14 +120,34 @@ def _positional_matches(
     return words, found
 
 
-def _pick(words: list[str], found: list[tuple[int, str]], markers: frozenset[str]) -> str | None:
-    """Сначала совпадение сразу после маркера («ул. Ленина»), потом самое длинное."""
-    after = [
-        (index, key)
-        for index, key in found
-        if index > 0 and words[index - 1] in markers
-    ]
-    pool = after or found
+def _followed_by_number(words: list[str], index: int, length: int) -> bool:
+    position = index + length
+    return position < len(words) and words[position][:1].isdigit()
+
+
+def _pick(
+    words: list[str],
+    found: list[tuple[int, str]],
+    markers: frozenset[str],
+    *,
+    loose: bool = False,
+) -> str | None:
+    """Сначала совпадение сразу после маркера («ул. Ленина»), потом самое длинное.
+
+    Название из одного слова засчитывается без маркера только перед номером дома:
+    «Семафорная, 335а» — адрес, «мира и добра» — пожелание.
+    """
+    after = [(index, key) for index, key in found if index > 0 and words[index - 1] in markers]
+    if after:
+        pool = after
+    elif loose:
+        pool = found
+    else:
+        pool = [
+            (index, key)
+            for index, key in found
+            if len(key.split()) > 1 or _followed_by_number(words, index, len(key.split()))
+        ]
     if not pool:
         return None
     return max(pool, key=lambda item: (len(item[1]), -item[0]))[1]
@@ -154,7 +183,7 @@ class GeoResolver:
         district = self._explicit_district(low)
         words, micro_found = _positional_matches(low, self.microdistricts)
         _, street_found = _positional_matches(low, self.streets)
-        microdistrict = _pick(words, micro_found, MICRODISTRICT_MARKER_WORDS)
+        microdistrict = _pick(words, micro_found, MICRODISTRICT_MARKER_WORDS, loose=True)
         street = _pick(words, street_found, STREET_MARKER_WORDS)
 
         is_suburb = bool(SUBURB_RE.search(low)) or any(

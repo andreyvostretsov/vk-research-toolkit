@@ -109,6 +109,31 @@ def test_room_template_wins_over_later_studio_word():
     assert ad.rooms == -1
 
 
+def test_two_prices_without_month_marker():
+    ad = parse_ad("Сдам 2-к 54 м², 45 000, посуточно 3 000")
+    assert (ad.price_rub, ad.price_daily_rub, ad.price_kind) == (45000, 3000, "monthly")
+
+
+def test_daily_amount_above_daily_limit_is_monthly():
+    ad = parse_ad("Сдам 1-к, 20 000 в сутки")
+    assert (ad.price_rub, ad.price_daily_rub) == (20000, None)
+
+
+def test_offer_phrasing_is_not_demand():
+    ad = parse_ad("Сдам 1-к 38 м², 30 000 в месяц. Снять можно с 1 декабря.")
+    assert ad.is_demand is False
+
+
+def test_negated_sale_is_not_sale():
+    ad = parse_ad("Квартира не продается, сдам 1-к 30 000 в месяц")
+    assert ad.is_sale is False
+
+
+def test_negated_daily_is_not_daily():
+    ad = parse_ad("Посуточно не сдаю, сдам 1-к 30000 в месяц")
+    assert (ad.is_daily, ad.price_kind) == (False, "monthly")
+
+
 def test_confidence():
     assert parse_ad("Сдам 1-к 38 м², 30 000 в месяц").parse_confidence == "high"
     assert parse_ad("Сдам 1-к, 30 000 в месяц").parse_confidence == "medium"

@@ -75,6 +75,73 @@ def test_writes_unknown_streets_when_text_is_missing(tmp_path):
     assert (tmp_path / "unknown_streets.csv").exists()
 
 
+def _row(post_id, price, kind="monthly", daily=None, month="2024-01", **extra):
+    row = {
+        "post_id": post_id,
+        "date": f"{month}-05",
+        "month": month,
+        "group_id": -1,
+        "group_screen": "besposrednika_krsk",
+        "text": "Сдам",
+        "price_rub": price,
+        "price_kind": kind,
+        "price_daily_rub": daily,
+        "area_m2": 40.0,
+        "rooms": 1,
+        "segment": "apartment",
+        "district": "Центральный",
+        "in_city": True,
+        "duplicate_of": None,
+        "is_daily": False,
+        "utilities_included": False,
+        "owner_claim": True,
+        "agent_claim": False,
+    }
+    row.update(extra)
+    return row
+
+
+def test_daily_table_uses_daily_prices(tmp_path):
+    ads = pd.DataFrame(
+        [
+            _row(1, None, "daily", 2700),
+            _row(2, None, "daily", 3000),
+            _row(3, 45000, "monthly", 3000),
+        ]
+    )
+    write_tables(ads, tmp_path, {"posts_total": 3})
+    daily = pd.read_csv(tmp_path / "rent_daily.csv")
+    assert list(daily["n"]) == [3]
+    assert list(daily["median"]) == [3000]
+
+
+def test_rooms_segment_excludes_duplicates(tmp_path):
+    ads = pd.DataFrame(
+        [
+            _row(1, 12000, segment="room", rooms=-1),
+            _row(2, 12000, segment="room", rooms=-1, duplicate_of=1),
+        ]
+    )
+    write_tables(ads, tmp_path, {"posts_total": 2})
+    rooms = pd.read_csv(tmp_path / "rent_rooms_segment.csv")
+    assert list(rooms["n"]) == [1]
+
+
+def test_validation_uses_main_sample(tmp_path):
+    ads = pd.DataFrame(
+        [
+            _row(1, 30000, month="2025-03"),
+            _row(2, 30000, month="2025-03", duplicate_of=1),
+            _row(3, 12000, month="2025-03", segment="room", rooms=-1),
+            _row(4, 25000, month="2025-03", district="пригород", in_city=False),
+        ]
+    )
+    write_tables(ads, tmp_path, {"posts_total": 4})
+    validation = pd.read_csv(tmp_path / "rent_validation.csv")
+    assert list(validation["n"]) == [1]
+    assert list(validation["median"]) == [30000]
+
+
 def test_readme_mentions_asking_prices(tmp_path):
     path = write_readme(tmp_path, {"posts_total": 1}, None)
     text = path.read_text(encoding="utf-8")
