@@ -7796,7 +7796,7 @@ a.anchor-link {
 <!-- End of mermaid configuration --></head>
 <body class="jp-Notebook" data-jp-theme-light="true" data-jp-theme-name="JupyterLab Light">
 <main>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=5b7ba585">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=d600610d">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -7828,7 +7828,7 @@ a.anchor-link {
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=c28745e4">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=4535b25c">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -7859,7 +7859,7 @@ a.anchor-link {
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=68e56d1e">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=3f031e8c">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -7873,7 +7873,7 @@ a.anchor-link {
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=a22f20a8">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=a65739e1">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -7919,6 +7919,15 @@ a.anchor-link {
 <span class="k">def</span><span class="w"> </span><span class="nf">num</span><span class="p">(</span><span class="n">value</span><span class="p">):</span>
     <span class="k">return</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">value</span><span class="si">:</span><span class="s2">,</span><span class="si">}</span><span class="s2">"</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s2">","</span><span class="p">,</span> <span class="s2">" "</span><span class="p">)</span>
 
+
+<span class="c1"># Прочитать таблицу из каталога результатов; пустая таблица, если файла ещё нет.</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">read_out</span><span class="p">(</span><span class="n">name</span><span class="p">):</span>
+    <span class="n">path</span> <span class="o">=</span> <span class="n">config</span><span class="o">.</span><span class="n">out_dir</span> <span class="o">/</span> <span class="n">name</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">path</span><span class="o">.</span><span class="n">is_file</span><span class="p">():</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">"Нет файла:"</span><span class="p">,</span> <span class="n">name</span><span class="p">,</span> <span class="s2">"— запустите `rent report`."</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">()</span>
+    <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">read_csv</span><span class="p">(</span><span class="n">path</span><span class="p">)</span>
+
 <span class="nb">print</span><span class="p">(</span><span class="s2">"Корень проекта:"</span><span class="p">,</span> <span class="n">ROOT</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="s2">"Период:"</span><span class="p">,</span> <span class="n">config</span><span class="o">.</span><span class="n">period</span><span class="o">.</span><span class="n">start</span><span class="p">,</span> <span class="s2">"—"</span><span class="p">,</span> <span class="n">config</span><span class="o">.</span><span class="n">period</span><span class="o">.</span><span class="n">end</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="s2">"Каталог с постами:"</span><span class="p">,</span> <span class="n">config</span><span class="o">.</span><span class="n">raw_dir</span><span class="o">.</span><span class="n">relative_to</span><span class="p">(</span><span class="n">ROOT</span><span class="p">))</span>
@@ -7945,7 +7954,7 @@ a.anchor-link {
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=075acca6">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=4c4c5395">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -7953,16 +7962,16 @@ a.anchor-link {
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <h2 id="2.-%D0%94%D0%B0%D0%BD%D0%BD%D1%8B%D0%B5">2. Данные<a class="anchor-link" href="#2.-%D0%94%D0%B0%D0%BD%D0%BD%D1%8B%D0%B5">¶</a></h2><p>Объявления собраны со стен шести групп ВКонтакте. Пять основных — те, где жильё в
 Красноярске сдают чаще всего и где объявления пишут в основном частные лица, а не
-агентства. Шестая группа добавлена как дополнительная: её объявления проверяются
-отдельно и не влияют на основной ряд, но позволяют убедиться, что картина не зависит
-от одной площадки.</p>
+агентства. Шестая группа добавлена как дополнительная: её объявления входят в общий ряд
+(их около двух процентов), а в разделе о качестве есть сверка по группам — она
+показывает, насколько медианы разных сообществ различаются между собой.</p>
 <p>Сбор идёт через <code>wall.get</code>: по 100 постов на страницу, от свежих к старым, с остановкой
 на нижней границе периода. Прогресс сохраняется по смещению стены, поэтому прерванный
 сбор продолжается с того же места, а не начинается заново.</p>
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=1cd1f4f3">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=15744bf7">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -8090,7 +8099,7 @@ a.anchor-link {
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=176560c4">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=ce9ce4bf">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -8106,7 +8115,7 @@ a.anchor-link {
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=6fe3b265">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=3d8659c6">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -8153,7 +8162,7 @@ a.anchor-link {
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=0440e75c">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=b6311799">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -8166,7 +8175,7 @@ a.anchor-link {
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=914fccdc">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=b881a29b">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -8259,7 +8268,7 @@ a.anchor-link {
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=bcfabf3e">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=212391aa">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -8279,7 +8288,7 @@ a.anchor-link {
 Если рядом стоит «сутки», цена считается посуточной и в месячную медиану не идёт.
 Цены вне диапазона 3 000–500 000 ₽ отбрасываются как опечатки.</li>
 <li><strong>Площадь.</strong> Ищется число рядом с «м²», «кв.м», «квадратов». Площадь кухни, балкона
-или участка исключается: «9 м² кухня» — это не площадь квартиры.</li>
+или участка исключается: «кухня 9 м²» — это не площадь квартиры.</li>
 <li><strong>Комнаты.</strong> «1-к», «двушка», «двухкомнатная», «студия» — все варианты записи. Студия
 — это ноль комнат, отдельный сегмент.</li>
 <li><strong>Признаки.</strong> Отрицания учитываются: «без комиссии» — не агентство, «не продаётся» —
@@ -8288,7 +8297,7 @@ a.anchor-link {
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=6f17cdb6">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=e905018a">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -8395,7 +8404,7 @@ a.anchor-link {
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=2d3dc07c">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=18f6f19c">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -8408,7 +8417,7 @@ a.anchor-link {
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=66f54810">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=94de0b82">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -8539,7 +8548,7 @@ a.anchor-link {
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=1031f064">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=9c618fee">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -8560,7 +8569,7 @@ a.anchor-link {
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=5ab8c5a2">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=7bc641c0">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -8579,7 +8588,7 @@ a.anchor-link {
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=6494f26a">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=099b1a9d">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -8681,7 +8690,7 @@ a.anchor-link {
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=7ecb65a9">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=cb6a540d">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -8694,7 +8703,7 @@ a.anchor-link {
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=486366ee">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=f61d7eee">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -8783,7 +8792,7 @@ a.anchor-link {
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=13d3ffbf">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=17ff25b8">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -8798,7 +8807,7 @@ a.anchor-link {
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=0d9a1354">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=7c3265f1">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -8820,7 +8829,7 @@ a.anchor-link {
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=18f40329">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=5c5bbebe">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -8864,7 +8873,7 @@ a.anchor-link {
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=6fa17984">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=b4d2bc57">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -8874,12 +8883,12 @@ a.anchor-link {
 Основная выборка меньше: из неё уже убрано всё, что не относится к длительной аренде
 квартир в городе.</p>
 <p>Пересборка из сырых постов занимает около трёх минут, поэтому по умолчанию читается
-готовая таблица. Переключатель <code>REBUILD = True</code> в первой ячейке запускает полную
-сборку заново — результат будет тот же.</p>
+готовая таблица. Переключатель <code>REBUILD</code> из раздела настройки запускает полную сборку
+заново — результат будет тот же.</p>
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=3e2d853d">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=223e9945">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -9022,7 +9031,7 @@ a.anchor-link {
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=4ada97ad">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=cb28208e">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -9039,7 +9048,7 @@ a.anchor-link {
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=13a6629f">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=80f2cc81">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -9050,14 +9059,16 @@ a.anchor-link {
 <div class="highlight hl-ipython3"><pre><span></span><span class="n">duplicates</span> <span class="o">=</span> <span class="n">ads</span><span class="p">[</span><span class="n">ads</span><span class="p">[</span><span class="s2">"duplicate_of"</span><span class="p">]</span><span class="o">.</span><span class="n">notna</span><span class="p">()]</span>
 <span class="nb">print</span><span class="p">(</span><span class="s2">"Объявлений-дублей:"</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">duplicates</span><span class="p">))</span>
 
-<span class="n">sample</span> <span class="o">=</span> <span class="n">duplicates</span><span class="o">.</span><span class="n">head</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
-<span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">sample</span><span class="p">):</span>
-    <span class="n">original_id</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">sample</span><span class="p">[</span><span class="s2">"duplicate_of"</span><span class="p">]</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
-    <span class="n">pair</span> <span class="o">=</span> <span class="n">ads</span><span class="p">[</span><span class="n">ads</span><span class="p">[</span><span class="s2">"post_id"</span><span class="p">]</span><span class="o">.</span><span class="n">isin</span><span class="p">([</span><span class="n">original_id</span><span class="p">,</span> <span class="nb">int</span><span class="p">(</span><span class="n">sample</span><span class="p">[</span><span class="s2">"post_id"</span><span class="p">]</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="mi">0</span><span class="p">])])]</span>
+<span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">duplicates</span><span class="p">):</span>
+    <span class="n">duplicate_id</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">duplicates</span><span class="p">[</span><span class="s2">"post_id"</span><span class="p">]</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
+    <span class="n">original_id</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">duplicates</span><span class="p">[</span><span class="s2">"duplicate_of"</span><span class="p">]</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
+    <span class="n">pair</span> <span class="o">=</span> <span class="n">ads</span><span class="p">[</span><span class="n">ads</span><span class="p">[</span><span class="s2">"post_id"</span><span class="p">]</span><span class="o">.</span><span class="n">isin</span><span class="p">([</span><span class="n">original_id</span><span class="p">,</span> <span class="n">duplicate_id</span><span class="p">])]</span><span class="o">.</span><span class="n">sort_values</span><span class="p">(</span><span class="s2">"duplicate_of"</span><span class="p">)</span>
     <span class="n">display</span><span class="p">(</span>
         <span class="n">pair</span><span class="p">[[</span><span class="s2">"post_id"</span><span class="p">,</span> <span class="s2">"group_screen"</span><span class="p">,</span> <span class="s2">"date"</span><span class="p">,</span> <span class="s2">"price_rub"</span><span class="p">,</span> <span class="s2">"duplicate_of"</span><span class="p">,</span> <span class="s2">"text"</span><span class="p">]]</span>
         <span class="o">.</span><span class="n">assign</span><span class="p">(</span><span class="n">text</span><span class="o">=</span><span class="k">lambda</span> <span class="n">frame</span><span class="p">:</span> <span class="n">frame</span><span class="p">[</span><span class="s2">"text"</span><span class="p">]</span><span class="o">.</span><span class="n">str</span><span class="p">[:</span><span class="mi">120</span><span class="p">]</span> <span class="o">+</span> <span class="s2">"…"</span><span class="p">)</span>
     <span class="p">)</span>
+<span class="k">else</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"Дублей не найдено."</span><span class="p">)</span>
 </pre></div>
 </div>
 </div>
@@ -9130,20 +9141,20 @@ a.anchor-link {
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=02e76fbf">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=8722b778">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>Пример пары дублей: одно и то же объявление в двух группах, у второго заполнено поле
-<code>duplicate_of</code> — ссылка на исходное. В расчётах участвует только исходное, поэтому
-одна квартира не попадает в медиану дважды.</p>
+<p>Пример пары дублей: одно и то же объявление в двух группах. В первой строке —
+исходное, у второй заполнено поле <code>duplicate_of</code> со ссылкой на него. В расчётах
+участвует только исходное, поэтому одна квартира не попадает в медиану дважды.</p>
 </div>
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=6fe54a62">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=d4609e58">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -9158,7 +9169,7 @@ a.anchor-link {
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=02088e6a">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=c4a942c7">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -9172,20 +9183,21 @@ a.anchor-link {
 
 <span class="n">first</span><span class="p">,</span> <span class="n">last</span> <span class="o">=</span> <span class="n">monthly</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">monthly</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
 <span class="nb">print</span><span class="p">(</span><span class="s2">"Месяцев в ряду:"</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">monthly</span><span class="p">))</span>
-<span class="nb">print</span><span class="p">(</span><span class="s2">"Ниже порога в"</span><span class="p">,</span> <span class="n">config</span><span class="o">.</span><span class="n">min_ads_per_month</span><span class="p">,</span> <span class="s2">"объявлений:"</span><span class="p">,</span>
-      <span class="nb">int</span><span class="p">(</span><span class="n">monthly</span><span class="p">[</span><span class="s2">"below_threshold"</span><span class="p">]</span><span class="o">.</span><span class="n">sum</span><span class="p">()))</span>
+<span class="nb">print</span><span class="p">(</span>
+    <span class="s2">"Месяцев ниже порога в"</span><span class="p">,</span>
+    <span class="n">config</span><span class="o">.</span><span class="n">min_ads_per_month</span><span class="p">,</span>
+    <span class="s2">"объявлений:"</span><span class="p">,</span>
+    <span class="nb">int</span><span class="p">(</span><span class="n">monthly</span><span class="p">[</span><span class="s2">"below_threshold"</span><span class="p">]</span><span class="o">.</span><span class="n">sum</span><span class="p">()),</span>
+<span class="p">)</span>
 
 <span class="n">summary</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">concat</span><span class="p">([</span><span class="n">monthly</span><span class="o">.</span><span class="n">head</span><span class="p">(</span><span class="mi">3</span><span class="p">),</span> <span class="n">monthly</span><span class="o">.</span><span class="n">tail</span><span class="p">(</span><span class="mi">3</span><span class="p">)])</span>
 <span class="n">display</span><span class="p">(</span>
     <span class="n">summary</span><span class="p">[[</span><span class="s2">"month"</span><span class="p">,</span> <span class="s2">"n"</span><span class="p">,</span> <span class="s2">"median"</span><span class="p">,</span> <span class="s2">"median_per_m2"</span><span class="p">,</span> <span class="s2">"p25"</span><span class="p">,</span> <span class="s2">"p75"</span><span class="p">]]</span><span class="o">.</span><span class="n">reset_index</span><span class="p">(</span><span class="n">drop</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 <span class="p">)</span>
 
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Медиана: </span><span class="si">{</span><span class="n">first</span><span class="p">[</span><span class="s1">'median'</span><span class="p">]</span><span class="si">:</span><span class="s2">,.0f</span><span class="si">}</span><span class="s2"> → </span><span class="si">{</span><span class="n">last</span><span class="p">[</span><span class="s1">'median'</span><span class="p">]</span><span class="si">:</span><span class="s2">,.0f</span><span class="si">}</span><span class="s2"> ₽"</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s2">","</span><span class="p">,</span> <span class="s2">" "</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Медиана: </span><span class="si">{</span><span class="n">rub</span><span class="p">(</span><span class="n">first</span><span class="p">[</span><span class="s1">'median'</span><span class="p">])</span><span class="si">}</span><span class="s2"> → </span><span class="si">{</span><span class="n">rub</span><span class="p">(</span><span class="n">last</span><span class="p">[</span><span class="s1">'median'</span><span class="p">])</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Рост: </span><span class="si">{</span><span class="n">last</span><span class="p">[</span><span class="s1">'median'</span><span class="p">]</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">first</span><span class="p">[</span><span class="s1">'median'</span><span class="p">]</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">1</span><span class="si">:</span><span class="s2">+.0%</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span>
-    <span class="sa">f</span><span class="s2">"Цена метра: </span><span class="si">{</span><span class="n">first</span><span class="p">[</span><span class="s1">'median_per_m2'</span><span class="p">]</span><span class="si">:</span><span class="s2">,.0f</span><span class="si">}</span><span class="s2"> → </span><span class="si">{</span><span class="n">last</span><span class="p">[</span><span class="s1">'median_per_m2'</span><span class="p">]</span><span class="si">:</span><span class="s2">,.0f</span><span class="si">}</span><span class="s2"> ₽"</span>
-    <span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s2">","</span><span class="p">,</span> <span class="s2">" "</span><span class="p">)</span>
-<span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Цена метра: </span><span class="si">{</span><span class="n">rub</span><span class="p">(</span><span class="n">first</span><span class="p">[</span><span class="s1">'median_per_m2'</span><span class="p">])</span><span class="si">}</span><span class="s2"> → </span><span class="si">{</span><span class="n">rub</span><span class="p">(</span><span class="n">last</span><span class="p">[</span><span class="s1">'median_per_m2'</span><span class="p">])</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Рост метра: </span><span class="si">{</span><span class="n">last</span><span class="p">[</span><span class="s1">'median_per_m2'</span><span class="p">]</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">first</span><span class="p">[</span><span class="s1">'median_per_m2'</span><span class="p">]</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">1</span><span class="si">:</span><span class="s2">+.0%</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 </pre></div>
 </div>
@@ -9200,7 +9212,7 @@ a.anchor-link {
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
 <pre>Месяцев в ряду: 60
-Ниже порога в 30 объявлений: 0
+Месяцев ниже порога в 30 объявлений: 0
 </pre>
 </div>
 </div>
@@ -9296,9 +9308,9 @@ a.anchor-link {
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>Медиана: 16 500 → 30 000 ₽
+<pre>Медиана: 16 500 ₽ → 30 000 ₽
 Рост: +82%
-Цена метра: 435 → 800 ₽
+Цена метра: 435 ₽ → 800 ₽
 Рост метра: +84%
 </pre>
 </div>
@@ -9306,7 +9318,7 @@ a.anchor-link {
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=9c6ca235">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=ae2571d3">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -9321,7 +9333,7 @@ a.anchor-link {
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=97f8cf5c">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=855499c0">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -9350,26 +9362,7 @@ a.anchor-link {
 </div>
 </div>
 </div>
-</div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=c85d777e">
-<div class="jp-Cell-inputWrapper" tabindex="0">
-<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
-</div>
-<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
-</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>На графике две линии. Синяя — медиана по всем объявлениям основной выборки. Оранжевая
-— медиана только по тем объявлениям, где период указан явно («в месяц», «руб./мес.»):
-это меньше половины выборки, около 280 объявлений в месяц, поэтому линия ступенчата —
-цены в объявлениях круглые, и медиана подвыборки перескакивает между соседними
-значениями.</p>
-<p>Местами линии расходятся на 10–15%. Систематического сдвига в одну сторону нет: где-то
-выше общая медиана, где-то подвыборка. Это значит, что выведенная цена не смещает
-картину в среднем, но и точным контролем такая линия быть не может — она слишком
-разрежена.</p>
-</div>
-</div>
-</div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=11347fad">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=3e717dd4">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -9377,12 +9370,82 @@ a.anchor-link {
 <div class="jp-InputPrompt jp-InputArea-prompt">In [14]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">IPython.display</span><span class="w"> </span><span class="kn">import</span> <span class="n">Markdown</span>
+
+<span class="n">explicit</span> <span class="o">=</span> <span class="n">main</span><span class="p">[</span><span class="o">~</span><span class="n">main</span><span class="p">[</span><span class="s2">"price_inferred"</span><span class="p">]</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">bool</span><span class="p">)]</span>
+<span class="n">explicit_per_month</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">explicit</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="s2">"month"</span><span class="p">)</span><span class="o">.</span><span class="n">size</span><span class="p">()</span><span class="o">.</span><span class="n">median</span><span class="p">())</span>
+<span class="n">all_per_month</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">monthly</span><span class="p">[</span><span class="s2">"n"</span><span class="p">]</span><span class="o">.</span><span class="n">median</span><span class="p">())</span>
+
+<span class="n">both</span> <span class="o">=</span> <span class="n">monthly</span><span class="o">.</span><span class="n">dropna</span><span class="p">(</span><span class="n">subset</span><span class="o">=</span><span class="p">[</span><span class="s2">"median"</span><span class="p">,</span> <span class="s2">"median_ex_inferred"</span><span class="p">])</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+<span class="n">both</span><span class="p">[</span><span class="s2">"diff"</span><span class="p">]</span> <span class="o">=</span> <span class="n">both</span><span class="p">[</span><span class="s2">"median_ex_inferred"</span><span class="p">]</span> <span class="o">/</span> <span class="n">both</span><span class="p">[</span><span class="s2">"median"</span><span class="p">]</span> <span class="o">-</span> <span class="mi">1</span>
+<span class="n">above</span> <span class="o">=</span> <span class="nb">int</span><span class="p">((</span><span class="n">both</span><span class="p">[</span><span class="s2">"diff"</span><span class="p">]</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">())</span>
+<span class="n">below</span> <span class="o">=</span> <span class="nb">int</span><span class="p">((</span><span class="n">both</span><span class="p">[</span><span class="s2">"diff"</span><span class="p">]</span> <span class="o">&lt;</span> <span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">())</span>
+<span class="n">equal</span> <span class="o">=</span> <span class="nb">int</span><span class="p">((</span><span class="n">both</span><span class="p">[</span><span class="s2">"diff"</span><span class="p">]</span> <span class="o">==</span> <span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">())</span>
+<span class="n">average</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">both</span><span class="p">[</span><span class="s2">"diff"</span><span class="p">]</span><span class="o">.</span><span class="n">mean</span><span class="p">())</span>
+<span class="n">worst</span> <span class="o">=</span> <span class="n">both</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">both</span><span class="p">[</span><span class="s2">"diff"</span><span class="p">]</span><span class="o">.</span><span class="n">abs</span><span class="p">()</span><span class="o">.</span><span class="n">idxmax</span><span class="p">()]</span>
+
+<span class="n">display</span><span class="p">(</span>
+    <span class="n">Markdown</span><span class="p">(</span>
+        <span class="sa">f</span><span class="s2">"""</span>
+<span class="s2">Оранжевая линия — медиана по объявлениям, где период указан явно («в месяц»,</span>
+<span class="s2">«руб./мес.»). Таких объявлений в среднем </span><span class="si">{</span><span class="n">num</span><span class="p">(</span><span class="n">explicit_per_month</span><span class="p">)</span><span class="si">}</span><span class="s2"> в месяц против</span>
+<span class="si">{</span><span class="n">num</span><span class="p">(</span><span class="n">all_per_month</span><span class="p">)</span><span class="si">}</span><span class="s2"> в общей медиане, поэтому линия ступенчата: цены круглые, и</span>
+<span class="s2">медиана небольшой подвыборки перескакивает между соседними значениями.</span>
+
+<span class="s2">Разница между линиями не нейтральна: подвыборка выше общей в </span><span class="si">{</span><span class="n">above</span><span class="si">}</span><span class="s2"> месяцах из</span>
+<span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">both</span><span class="p">)</span><span class="si">}</span><span class="s2">, ниже — в </span><span class="si">{</span><span class="n">below</span><span class="si">}</span><span class="s2">, совпадает — в </span><span class="si">{</span><span class="n">equal</span><span class="si">}</span><span class="s2">. Средняя разница</span>
+<span class="si">{</span><span class="n">average</span><span class="si">:</span><span class="s2">+.1%</span><span class="si">}</span><span class="s2">, самая большая — </span><span class="si">{</span><span class="n">worst</span><span class="p">[</span><span class="s1">'diff'</span><span class="p">]</span><span class="si">:</span><span class="s2">+.0%</span><span class="si">}</span><span class="s2"> в </span><span class="si">{</span><span class="n">worst</span><span class="p">[</span><span class="s1">'month'</span><span class="p">]</span><span class="si">}</span><span class="s2">.</span>
+
+<span class="s2">Это значит, что объявления с явно указанным периодом — не «такие же объявления, но</span>
+<span class="s2">аккуратнее», а другой срез: их чаще пишут формально, с полным набором условий, и цены</span>
+<span class="s2">в них выше. Поэтому линия не служит эталоном правильности: она показывает различие</span>
+<span class="s2">двух манер писать объявление, а не ошибку выведенной цены. Насколько выведенная цена</span>
+<span class="s2">безопасна, видно по другим проверкам — цене метра и фиксированной корзине ниже.</span>
+<span class="s2">"""</span>
+    <span class="p">)</span>
+<span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-OutputArea-output" data-mime-type="text/markdown" tabindex="0">
+<p>Оранжевая линия — медиана по объявлениям, где период указан явно («в месяц»,
+«руб./мес.»). Таких объявлений в среднем 261 в месяц против
+1 235 в общей медиане, поэтому линия ступенчата: цены круглые, и
+медиана небольшой подвыборки перескакивает между соседними значениями.</p>
+<p>Разница между линиями не нейтральна: подвыборка выше общей в 45 месяцах из
+60, ниже — в 10, совпадает — в 5. Средняя разница
++7.5%, самая большая — +35% в 2023-08.</p>
+<p>Это значит, что объявления с явно указанным периодом — не «такие же объявления, но
+аккуратнее», а другой срез: их чаще пишут формально, с полным набором условий, и цены
+в них выше. Поэтому линия не служит эталоном правильности: она показывает различие
+двух манер писать объявление, а не ошибку выведенной цены. Насколько выведенная цена
+безопасна, видно по другим проверкам — цене метра и фиксированной корзине ниже.</p>
+</div>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=5e9e6984">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [15]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="n">index</span> <span class="o">=</span> <span class="n">index_table</span><span class="p">(</span><span class="n">main</span><span class="p">)</span>
 <span class="n">first_index</span><span class="p">,</span> <span class="n">last_index</span> <span class="o">=</span> <span class="n">index</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">index</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
 
 <span class="nb">print</span><span class="p">(</span>
-    <span class="sa">f</span><span class="s2">"Фиксированная корзина (1-комнатная, 35–45 м², длительный срок): "</span>
-    <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">first_index</span><span class="p">[</span><span class="s1">'median'</span><span class="p">]</span><span class="si">:</span><span class="s2">,.0f</span><span class="si">}</span><span class="s2"> → </span><span class="si">{</span><span class="n">last_index</span><span class="p">[</span><span class="s1">'median'</span><span class="p">]</span><span class="si">:</span><span class="s2">,.0f</span><span class="si">}</span><span class="s2"> ₽"</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s2">","</span><span class="p">,</span> <span class="s2">" "</span><span class="p">)</span>
+    <span class="s2">"Фиксированная корзина (1-комнатная, 35–45 м², длительный срок): "</span>
+    <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">rub</span><span class="p">(</span><span class="n">first_index</span><span class="p">[</span><span class="s1">'median'</span><span class="p">])</span><span class="si">}</span><span class="s2"> → </span><span class="si">{</span><span class="n">rub</span><span class="p">(</span><span class="n">last_index</span><span class="p">[</span><span class="s1">'median'</span><span class="p">])</span><span class="si">}</span><span class="s2">"</span>
 <span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Рост: </span><span class="si">{</span><span class="n">last_index</span><span class="p">[</span><span class="s1">'median'</span><span class="p">]</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">first_index</span><span class="p">[</span><span class="s1">'median'</span><span class="p">]</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">1</span><span class="si">:</span><span class="s2">+.0%</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="s2">"Месяцев в корзине:"</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">index</span><span class="p">))</span>
@@ -9398,7 +9461,7 @@ a.anchor-link {
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>Фиксированная корзина (1-комнатная  35–45 м²  длительный срок): 16 000 → 30 000 ₽
+<pre>Фиксированная корзина (1-комнатная, 35–45 м², длительный срок): 16 000 ₽ → 30 000 ₽
 Рост: +88%
 Месяцев в корзине: 60
 </pre>
@@ -9407,7 +9470,7 @@ a.anchor-link {
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=6cd9383b">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=7994e3c5">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -9421,37 +9484,41 @@ a.anchor-link {
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=1a788455">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=32362cd8">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h2 id="7.-%D0%A0%D0%B0%D0%B9%D0%BE%D0%BD%D1%8B-%D0%B3%D0%BE%D1%80%D0%BE%D0%B4%D0%B0">7. Районы города<a class="anchor-link" href="#7.-%D0%A0%D0%B0%D0%B9%D0%BE%D0%BD%D1%8B-%D0%B3%D0%BE%D1%80%D0%BE%D0%B4%D0%B0">¶</a></h2><p>Красноярск административно делится на семь районов, и они непохожи: Центральный и
-Октябрьский — исторический центр и деловые кварталы, Ленинский и Кировский — районы
-с более дешёвым жильём. Сравнивать город целиком полезно, но средняя по городу
-скрывает, что происходит внутри.</p>
+<h2 id="7.-%D0%A0%D0%B0%D0%B9%D0%BE%D0%BD%D1%8B-%D0%B3%D0%BE%D1%80%D0%BE%D0%B4%D0%B0">7. Районы города<a class="anchor-link" href="#7.-%D0%A0%D0%B0%D0%B9%D0%BE%D0%BD%D1%8B-%D0%B3%D0%BE%D1%80%D0%BE%D0%B4%D0%B0">¶</a></h2><p>Красноярск административно делится на семь районов, и они непохожи по застройке и цене
+жилья: в центральной части города квадратный метр дороже, в удалённых районах —
+дешевле. Сравнивать город целиком полезно, но средняя по городу скрывает, что
+происходит внутри.</p>
 <p>Район берётся из текста объявления, поэтому у части записей он неизвестен. В разбивку
 по районам такие записи не попадают, но в общей медиане остаются.</p>
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=1404fce6">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=f3964694">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [15]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [16]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">src.rent.aggregate</span><span class="w"> </span><span class="kn">import</span> <span class="n">district_table</span>
 
 <span class="n">by_year</span> <span class="o">=</span> <span class="n">district_table</span><span class="p">(</span><span class="n">main</span><span class="p">,</span> <span class="n">period</span><span class="o">=</span><span class="s2">"year"</span><span class="p">)</span>
-<span class="n">pivot</span> <span class="o">=</span> <span class="n">by_year</span><span class="o">.</span><span class="n">pivot</span><span class="p">(</span><span class="n">index</span><span class="o">=</span><span class="s2">"district"</span><span class="p">,</span> <span class="n">columns</span><span class="o">=</span><span class="s2">"period"</span><span class="p">,</span> <span class="n">values</span><span class="o">=</span><span class="s2">"median"</span><span class="p">)</span>
-<span class="n">display</span><span class="p">(</span><span class="n">pivot</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">0</span><span class="p">))</span>
-
-<span class="n">growth</span> <span class="o">=</span> <span class="p">(</span><span class="n">pivot</span><span class="p">[</span><span class="n">pivot</span><span class="o">.</span><span class="n">columns</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]]</span> <span class="o">/</span> <span class="n">pivot</span><span class="p">[</span><span class="n">pivot</span><span class="o">.</span><span class="n">columns</span><span class="p">[</span><span class="mi">0</span><span class="p">]]</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">sort_values</span><span class="p">()</span>
-<span class="n">display</span><span class="p">(</span><span class="n">growth</span><span class="o">.</span><span class="n">to_frame</span><span class="p">(</span><span class="s2">"рост за период"</span><span class="p">)</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">3</span><span class="p">))</span>
+<span class="k">if</span> <span class="n">by_year</span><span class="o">.</span><span class="n">empty</span><span class="p">:</span>
+    <span class="n">pivot</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">()</span>
+    <span class="n">growth</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">(</span><span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"Район не определён ни у одного объявления — разбивка по районам недоступна."</span><span class="p">)</span>
+<span class="k">else</span><span class="p">:</span>
+    <span class="n">pivot</span> <span class="o">=</span> <span class="n">by_year</span><span class="o">.</span><span class="n">pivot</span><span class="p">(</span><span class="n">index</span><span class="o">=</span><span class="s2">"district"</span><span class="p">,</span> <span class="n">columns</span><span class="o">=</span><span class="s2">"period"</span><span class="p">,</span> <span class="n">values</span><span class="o">=</span><span class="s2">"median"</span><span class="p">)</span>
+    <span class="n">display</span><span class="p">(</span><span class="n">pivot</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">0</span><span class="p">))</span>
+    <span class="n">growth</span> <span class="o">=</span> <span class="p">(</span><span class="n">pivot</span><span class="p">[</span><span class="n">pivot</span><span class="o">.</span><span class="n">columns</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]]</span> <span class="o">/</span> <span class="n">pivot</span><span class="p">[</span><span class="n">pivot</span><span class="o">.</span><span class="n">columns</span><span class="p">[</span><span class="mi">0</span><span class="p">]]</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">sort_values</span><span class="p">()</span>
+    <span class="n">display</span><span class="p">(</span><span class="n">growth</span><span class="o">.</span><span class="n">to_frame</span><span class="p">(</span><span class="s2">"рост за период"</span><span class="p">)</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">3</span><span class="p">))</span>
 </pre></div>
 </div>
 </div>
@@ -9633,7 +9700,7 @@ a.anchor-link {
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=95b49f70">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=fe340916">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -9642,17 +9709,90 @@ a.anchor-link {
 <p>Таблица по годам: в строках районы, в столбцах годы, в клетках — медианная ставка.
 Районы упорядочены по алфавиту, а не по цене, чтобы порядок не подсказывал вывод.</p>
 <p>Вторая таблица — рост от первого года к последнему по каждому району. Она отвечает на
-вопрос, который общая медиана скрывает: росла ли аренда одинаково везде или дешёвые
-районы догоняли дорогие.</p>
+вопрос, который общая медиана скрывает: росла ли аренда одинаково везде.</p>
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=4e4cc646">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=c65b6cfe">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [16]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [17]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="k">if</span> <span class="n">pivot</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">&lt;</span> <span class="mi">2</span> <span class="ow">or</span> <span class="nb">len</span><span class="p">(</span><span class="n">growth</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mi">2</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"Для разрыва между районами нужно хотя бы два года и два района."</span><span class="p">)</span>
+<span class="k">else</span><span class="p">:</span>
+    <span class="n">first_year</span><span class="p">,</span> <span class="n">last_year</span> <span class="o">=</span> <span class="n">pivot</span><span class="o">.</span><span class="n">columns</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">pivot</span><span class="o">.</span><span class="n">columns</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
+    <span class="n">expensive</span> <span class="o">=</span> <span class="n">pivot</span><span class="p">[</span><span class="n">last_year</span><span class="p">]</span><span class="o">.</span><span class="n">idxmax</span><span class="p">()</span>
+    <span class="n">cheap</span> <span class="o">=</span> <span class="n">pivot</span><span class="p">[</span><span class="n">last_year</span><span class="p">]</span><span class="o">.</span><span class="n">idxmin</span><span class="p">()</span>
+    <span class="n">gap_first</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">pivot</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">expensive</span><span class="p">,</span> <span class="n">first_year</span><span class="p">]</span> <span class="o">-</span> <span class="n">pivot</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">cheap</span><span class="p">,</span> <span class="n">first_year</span><span class="p">])</span>
+    <span class="n">gap_last</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">pivot</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">expensive</span><span class="p">,</span> <span class="n">last_year</span><span class="p">]</span> <span class="o">-</span> <span class="n">pivot</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">cheap</span><span class="p">,</span> <span class="n">last_year</span><span class="p">])</span>
+    <span class="n">ratio_first</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">pivot</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">expensive</span><span class="p">,</span> <span class="n">first_year</span><span class="p">]</span> <span class="o">/</span> <span class="n">pivot</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">cheap</span><span class="p">,</span> <span class="n">first_year</span><span class="p">])</span>
+    <span class="n">ratio_last</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">pivot</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">expensive</span><span class="p">,</span> <span class="n">last_year</span><span class="p">]</span> <span class="o">/</span> <span class="n">pivot</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">cheap</span><span class="p">,</span> <span class="n">last_year</span><span class="p">])</span>
+    <span class="n">fastest</span><span class="p">,</span> <span class="n">slowest</span> <span class="o">=</span> <span class="n">growth</span><span class="o">.</span><span class="n">idxmax</span><span class="p">(),</span> <span class="n">growth</span><span class="o">.</span><span class="n">idxmin</span><span class="p">()</span>
+
+    <span class="n">pair</span> <span class="o">=</span> <span class="n">district_table</span><span class="p">(</span><span class="n">main</span><span class="p">,</span> <span class="n">period</span><span class="o">=</span><span class="s2">"month"</span><span class="p">)</span>
+    <span class="n">pair</span> <span class="o">=</span> <span class="n">pair</span><span class="p">[</span><span class="n">pair</span><span class="p">[</span><span class="s2">"district"</span><span class="p">]</span><span class="o">.</span><span class="n">isin</span><span class="p">([</span><span class="n">expensive</span><span class="p">,</span> <span class="n">cheap</span><span class="p">])]</span>
+    <span class="n">month_first</span> <span class="o">=</span> <span class="n">pair</span><span class="p">[</span><span class="s2">"period"</span><span class="p">]</span><span class="o">.</span><span class="n">min</span><span class="p">()</span>
+    <span class="n">month_last</span> <span class="o">=</span> <span class="n">pair</span><span class="p">[</span><span class="s2">"period"</span><span class="p">]</span><span class="o">.</span><span class="n">max</span><span class="p">()</span>
+    <span class="n">pair_first</span> <span class="o">=</span> <span class="n">pair</span><span class="p">[</span><span class="n">pair</span><span class="p">[</span><span class="s2">"period"</span><span class="p">]</span> <span class="o">==</span> <span class="n">month_first</span><span class="p">]</span><span class="o">.</span><span class="n">set_index</span><span class="p">(</span><span class="s2">"district"</span><span class="p">)[</span><span class="s2">"median"</span><span class="p">]</span>
+    <span class="n">pair_last</span> <span class="o">=</span> <span class="n">pair</span><span class="p">[</span><span class="n">pair</span><span class="p">[</span><span class="s2">"period"</span><span class="p">]</span> <span class="o">==</span> <span class="n">month_last</span><span class="p">]</span><span class="o">.</span><span class="n">set_index</span><span class="p">(</span><span class="s2">"district"</span><span class="p">)[</span><span class="s2">"median"</span><span class="p">]</span>
+    <span class="n">month_text</span> <span class="o">=</span> <span class="s2">""</span>
+    <span class="k">if</span> <span class="p">{</span><span class="n">expensive</span><span class="p">,</span> <span class="n">cheap</span><span class="p">}</span> <span class="o">&lt;=</span> <span class="nb">set</span><span class="p">(</span><span class="n">pair_first</span><span class="o">.</span><span class="n">index</span><span class="p">)</span> <span class="ow">and</span> <span class="p">{</span><span class="n">expensive</span><span class="p">,</span> <span class="n">cheap</span><span class="p">}</span> <span class="o">&lt;=</span> <span class="nb">set</span><span class="p">(</span><span class="n">pair_last</span><span class="o">.</span><span class="n">index</span><span class="p">):</span>
+        <span class="n">month_ratio_first</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">pair_first</span><span class="p">[</span><span class="n">expensive</span><span class="p">]</span> <span class="o">/</span> <span class="n">pair_first</span><span class="p">[</span><span class="n">cheap</span><span class="p">])</span>
+        <span class="n">month_ratio_last</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">pair_last</span><span class="p">[</span><span class="n">expensive</span><span class="p">]</span> <span class="o">/</span> <span class="n">pair_last</span><span class="p">[</span><span class="n">cheap</span><span class="p">])</span>
+        <span class="n">month_text</span> <span class="o">=</span> <span class="p">(</span>
+            <span class="sa">f</span><span class="s2">"По крайним месяцам ряда (</span><span class="si">{</span><span class="n">month_first</span><span class="si">}</span><span class="s2"> и </span><span class="si">{</span><span class="n">month_last</span><span class="si">}</span><span class="s2">) отношение "</span>
+            <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">month_ratio_first</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2"> и </span><span class="si">{</span><span class="n">month_ratio_last</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">."</span>
+        <span class="p">)</span>
+
+    <span class="n">display</span><span class="p">(</span>
+        <span class="n">Markdown</span><span class="p">(</span>
+            <span class="sa">f</span><span class="s2">"""</span>
+<span class="s2">Разрыв между самым дорогим и самым дешёвым районом. По годовым медианам: </span><span class="si">{</span><span class="n">rub</span><span class="p">(</span><span class="n">gap_first</span><span class="p">)</span><span class="si">}</span>
+<span class="s2">в </span><span class="si">{</span><span class="n">first_year</span><span class="si">}</span><span class="s2"> году против </span><span class="si">{</span><span class="n">rub</span><span class="p">(</span><span class="n">gap_last</span><span class="p">)</span><span class="si">}</span><span class="s2"> в </span><span class="si">{</span><span class="n">last_year</span><span class="si">}</span><span class="s2"> году, то есть в относительном</span>
+<span class="s2">выражении </span><span class="si">{</span><span class="n">ratio_first</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2"> и </span><span class="si">{</span><span class="n">ratio_last</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2"> раза. </span><span class="si">{</span><span class="n">month_text</span><span class="si">}</span>
+
+<span class="s2">Быстрее всех рос </span><span class="si">{</span><span class="n">fastest</span><span class="si">}</span><span class="s2"> (</span><span class="si">{</span><span class="n">growth</span><span class="p">[</span><span class="n">fastest</span><span class="p">]</span><span class="si">:</span><span class="s2">+.0%</span><span class="si">}</span><span class="s2">), медленнее всех — </span><span class="si">{</span><span class="n">slowest</span><span class="si">}</span>
+<span class="s2">(</span><span class="si">{</span><span class="n">growth</span><span class="p">[</span><span class="n">slowest</span><span class="p">]</span><span class="si">:</span><span class="s2">+.0%</span><span class="si">}</span><span class="s2">). Самый дешёвый район в этой картине растёт медленнее самого</span>
+<span class="s2">дорогого, поэтому устойчивого сокращения разрыва данные не показывают: по годовым</span>
+<span class="s2">медианам он вырос, по крайним месяцам сократился, и одного ответа здесь нет — смотря</span>
+<span class="s2">каким срезом мерить.</span>
+<span class="s2">"""</span>
+        <span class="p">)</span>
+    <span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-OutputArea-output" data-mime-type="text/markdown" tabindex="0">
+<p>Разрыв между самым дорогим и самым дешёвым районом. По годовым медианам: 5 000 ₽
+в 2021 году против 9 000 ₽ в 2026 году, то есть в относительном
+выражении 1.33 и 1.39 раза. По крайним месяцам ряда (2021-11 и 2026-10) отношение 1.33 и 1.20.</p>
+<p>Быстрее всех рос Свердловский (+87%), медленнее всех — Ленинский
+(+53%). Самый дешёвый район в этой картине растёт медленнее самого
+дорогого, поэтому устойчивого сокращения разрыва данные не показывают: по годовым
+медианам он вырос, по крайним месяцам сократился, и одного ответа здесь нет — смотря
+каким срезом мерить.</p>
+</div>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=b45118ed">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [18]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">src.rent.report</span><span class="w"> </span><span class="kn">import</span> <span class="n">districts_figure</span>
@@ -9677,7 +9817,7 @@ a.anchor-link {
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=29847cab">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=f0eb014f">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -9690,7 +9830,7 @@ a.anchor-link {
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=5d11028b">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=60164d9c">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -9705,16 +9845,17 @@ a.anchor-link {
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=fcea687b">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=4b94d7fe">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [17]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [19]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="n">frame</span> <span class="o">=</span> <span class="n">main</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
 <span class="n">frame</span><span class="p">[</span><span class="s2">"year"</span><span class="p">]</span> <span class="o">=</span> <span class="n">frame</span><span class="p">[</span><span class="s2">"month"</span><span class="p">]</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">str</span><span class="p">)</span><span class="o">.</span><span class="n">str</span><span class="p">[:</span><span class="mi">4</span><span class="p">]</span>
+<span class="n">no_rooms</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">frame</span><span class="p">[</span><span class="s2">"rooms"</span><span class="p">]</span><span class="o">.</span><span class="n">isna</span><span class="p">()</span><span class="o">.</span><span class="n">sum</span><span class="p">())</span>
 <span class="c1"># Пять и больше комнат в объявлениях почти всегда ошибка разбора: таких записей единицы.</span>
 <span class="n">frame</span> <span class="o">=</span> <span class="n">frame</span><span class="p">[</span><span class="n">frame</span><span class="p">[</span><span class="s2">"rooms"</span><span class="p">]</span><span class="o">.</span><span class="n">between</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">4</span><span class="p">)]</span>
 
@@ -9722,6 +9863,7 @@ a.anchor-link {
 <span class="n">room_counts</span> <span class="o">=</span> <span class="n">frame</span><span class="o">.</span><span class="n">pivot_table</span><span class="p">(</span><span class="n">index</span><span class="o">=</span><span class="s2">"rooms"</span><span class="p">,</span> <span class="n">columns</span><span class="o">=</span><span class="s2">"year"</span><span class="p">,</span> <span class="n">values</span><span class="o">=</span><span class="s2">"post_id"</span><span class="p">,</span> <span class="n">aggfunc</span><span class="o">=</span><span class="s2">"count"</span><span class="p">)</span>
 <span class="n">display</span><span class="p">(</span><span class="n">rooms_year</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">0</span><span class="p">))</span>
 <span class="n">display</span><span class="p">(</span><span class="n">room_counts</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="s2">"Int64"</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Объявлений без указанной комнатности, не попавших в таблицу:"</span><span class="p">,</span> <span class="n">num</span><span class="p">(</span><span class="n">no_rooms</span><span class="p">))</span>
 </pre></div>
 </div>
 </div>
@@ -9909,10 +10051,17 @@ a.anchor-link {
 </div>
 </div>
 </div>
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>Объявлений без указанной комнатности, не попавших в таблицу: 1 820
+</pre>
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=0e8d2853">
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=632147d4">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -9920,16 +10069,18 @@ a.anchor-link {
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <p>Первая таблица — медианная ставка по числу комнат и годам, вторая — сколько объявлений
 в каждой группе. Вторая нужна, чтобы не читать первую там, где данных мало: медиана по
-десятку объявлений — это не медиана рынка.</p>
+десятку объявлений — это не медиана рынка. Объявления, где комнатность не указана или
+указана ошибкой (пять и больше), в эти таблицы не попадают — их доля мала, но она
+названа числом под таблицей.</p>
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=0b9e32c4">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=43e93a27">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [18]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [20]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">src.rent.aggregate</span><span class="w"> </span><span class="kn">import</span> <span class="n">composition_table</span>
@@ -10007,7 +10158,7 @@ a.anchor-link {
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=447e6880">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=ab0c0f5a">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -10020,12 +10171,12 @@ a.anchor-link {
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=e968616b">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=f230309f">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [19]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [21]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">src.rent.report</span><span class="w"> </span><span class="kn">import</span> <span class="n">composition_figure</span>
@@ -10050,7 +10201,7 @@ a.anchor-link {
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=34916b22">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=6cadc1f4">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -10062,24 +10213,35 @@ a.anchor-link {
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=d4f20069">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=58027572">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [20]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [22]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
-<div class="highlight hl-ipython3"><pre><span></span><span class="n">daily</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">read_csv</span><span class="p">(</span><span class="n">config</span><span class="o">.</span><span class="n">out_dir</span> <span class="o">/</span> <span class="s2">"rent_daily.csv"</span><span class="p">)</span>
-<span class="n">rooms_segment</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">read_csv</span><span class="p">(</span><span class="n">config</span><span class="o">.</span><span class="n">out_dir</span> <span class="o">/</span> <span class="s2">"rent_rooms_segment.csv"</span><span class="p">)</span>
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">daily</span> <span class="o">=</span> <span class="n">read_out</span><span class="p">(</span><span class="s2">"rent_daily.csv"</span><span class="p">)</span>
+<span class="n">rooms_segment</span> <span class="o">=</span> <span class="n">read_out</span><span class="p">(</span><span class="s2">"rent_rooms_segment.csv"</span><span class="p">)</span>
 
-<span class="n">per_day</span> <span class="o">=</span> <span class="n">ads</span><span class="p">[</span><span class="s2">"price_daily_rub"</span><span class="p">]</span><span class="o">.</span><span class="n">dropna</span><span class="p">()</span>
-<span class="nb">print</span><span class="p">(</span><span class="s2">"Посуточных объявлений:"</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">per_day</span><span class="p">))</span>
-<span class="nb">print</span><span class="p">(</span><span class="s2">"Медиана за сутки:"</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">per_day</span><span class="o">.</span><span class="n">median</span><span class="p">()</span><span class="si">:</span><span class="s2">,.0f</span><span class="si">}</span><span class="s2"> ₽"</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s2">","</span><span class="p">,</span> <span class="s2">" "</span><span class="p">))</span>
-<span class="nb">print</span><span class="p">(</span><span class="s2">"Месяцев, где посуточных хотя бы 10:"</span><span class="p">,</span> <span class="nb">int</span><span class="p">((</span><span class="n">daily</span><span class="p">[</span><span class="s2">"n"</span><span class="p">]</span> <span class="o">&gt;=</span> <span class="mi">10</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">()),</span> <span class="s2">"из"</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">daily</span><span class="p">))</span>
+<span class="n">daily_ads</span> <span class="o">=</span> <span class="n">ads</span><span class="p">[</span><span class="n">ads</span><span class="p">[</span><span class="s2">"price_daily_rub"</span><span class="p">]</span><span class="o">.</span><span class="n">notna</span><span class="p">()]</span>
+<span class="n">unique_daily</span> <span class="o">=</span> <span class="n">daily_ads</span><span class="p">[</span><span class="n">daily_ads</span><span class="p">[</span><span class="s2">"duplicate_of"</span><span class="p">]</span><span class="o">.</span><span class="n">isna</span><span class="p">()]</span>
+<span class="nb">print</span><span class="p">(</span>
+    <span class="s2">"Посуточных объявлений:"</span><span class="p">,</span>
+    <span class="n">num</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">daily_ads</span><span class="p">)),</span>
+    <span class="s2">"из них уникальных:"</span><span class="p">,</span>
+    <span class="n">num</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">unique_daily</span><span class="p">)),</span>
+<span class="p">)</span>
+<span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">unique_daily</span><span class="p">):</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"Медиана за сутки:"</span><span class="p">,</span> <span class="n">rub</span><span class="p">(</span><span class="n">unique_daily</span><span class="p">[</span><span class="s2">"price_daily_rub"</span><span class="p">]</span><span class="o">.</span><span class="n">median</span><span class="p">()))</span>
+<span class="k">if</span> <span class="ow">not</span> <span class="n">daily</span><span class="o">.</span><span class="n">empty</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"Месяцев, где посуточных хотя бы 10:"</span><span class="p">,</span> <span class="nb">int</span><span class="p">((</span><span class="n">daily</span><span class="p">[</span><span class="s2">"n"</span><span class="p">]</span> <span class="o">&gt;=</span> <span class="mi">10</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">()),</span> <span class="s2">"из"</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">daily</span><span class="p">))</span>
 
-<span class="nb">print</span><span class="p">(</span><span class="s2">"Комнаты, последние месяцы:"</span><span class="p">)</span>
-<span class="n">display</span><span class="p">(</span><span class="n">rooms_segment</span><span class="o">.</span><span class="n">tail</span><span class="p">(</span><span class="mi">4</span><span class="p">)[[</span><span class="s2">"month"</span><span class="p">,</span> <span class="s2">"n"</span><span class="p">,</span> <span class="s2">"median"</span><span class="p">]]</span><span class="o">.</span><span class="n">reset_index</span><span class="p">(</span><span class="n">drop</span><span class="o">=</span><span class="kc">True</span><span class="p">))</span>
+<span class="k">if</span> <span class="n">rooms_segment</span><span class="o">.</span><span class="n">empty</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"Таблицы по комнатам нет."</span><span class="p">)</span>
+<span class="k">else</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"Комнаты, последние месяцы:"</span><span class="p">)</span>
+    <span class="n">display</span><span class="p">(</span><span class="n">rooms_segment</span><span class="o">.</span><span class="n">tail</span><span class="p">(</span><span class="mi">4</span><span class="p">)[[</span><span class="s2">"month"</span><span class="p">,</span> <span class="s2">"n"</span><span class="p">,</span> <span class="s2">"median"</span><span class="p">]]</span><span class="o">.</span><span class="n">reset_index</span><span class="p">(</span><span class="n">drop</span><span class="o">=</span><span class="kc">True</span><span class="p">))</span>
 </pre></div>
 </div>
 </div>
@@ -10092,8 +10254,8 @@ a.anchor-link {
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>Посуточных объявлений: 446
-Медиана за сутки: 2 000 ₽
+<pre>Посуточных объявлений: 446 из них уникальных: 231
+Медиана за сутки: 1 800 ₽
 Месяцев, где посуточных хотя бы 10: 1 из 53
 Комнаты, последние месяцы:
 </pre>
@@ -10158,36 +10320,25 @@ a.anchor-link {
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=db26fe9b">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=03858c99">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>Посуточная аренда в этих группах представлена слабо: около 450 объявлений за пять лет,
-то есть единицы в месяц. Строить по ним тренд нельзя, и в отчёте они не строятся —
-важен сам факт, что такие объявления есть, что они не попали в месячную медиану и что
-медианная цена за сутки — около 2 000 ₽. Комнат сдаётся заметно больше, около сотни
-объявлений в месяц, и их медиана устойчива.</p>
+<p>Посуточная аренда в этих группах представлена слабо: несколько сотен объявлений за пять
+лет, из них половина — дубли, то есть единицы уникальных в месяц. Строить по ним тренд
+нельзя, и в отчёте они не строятся. Важен сам факт: такие объявления есть, они не
+попали в месячную медиану, а цена за сутки измеряется в тысячах рублей и с месячной
+ставкой не сравнивается напрямую — посуточная квартира за месяц сдаётся не 30 раз.</p>
+<p>Комнат сдаётся заметно больше, около сотни объявлений в месяц, и их медиана устойчива.
+Комнаты дешевле квартир по определению. Оба сегмента вынесены в отдельные таблицы
+именно чтобы не портить основной ряд.</p>
 </div>
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=67d8b8a6">
-<div class="jp-Cell-inputWrapper" tabindex="0">
-<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
-</div>
-<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
-</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>Посуточные ставки измеряются в тысячах рублей за сутки и с месячными не сравниваются
-напрямую: посуточная квартира за месяц сдаётся не 30 раз. Комнаты дешевле квартир по
-определению. Оба сегмента вынесены в отдельные таблицы именно чтобы не портить
-основной ряд.</p>
-</div>
-</div>
-</div>
-</div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=d3e41d78">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=1dfe9105">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -10201,12 +10352,12 @@ a.anchor-link {
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=737ac211">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=6f7619c0">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [21]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [23]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">src.rent.aggregate</span><span class="w"> </span><span class="kn">import</span> <span class="n">seasonality_table</span>
@@ -10344,24 +10495,24 @@ a.anchor-link {
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=19851d6c">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=d85e8823">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>Столбец <code>n_years</code> — сколько лет участвовало в оценке месяца. Он важен: январь 2021 года
-в данных отсутствует, а 2026 год заканчивается октябрём, поэтому крайние месяцы
-опираются на меньшее число наблюдений, чем середина года.</p>
+<p>Столбец <code>n_years</code> — сколько лет участвует в оценке месяца. Для всех двенадцати месяцев
+это пять лет: 2021 год представлен только ноябрём и декабрём, 2026 — с января по
+октябрь, поэтому наборы лет у месяцев разные, но их число совпадает.</p>
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=cff8661d">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=a51aa2dd">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [22]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [24]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">src.rent.report</span><span class="w"> </span><span class="kn">import</span> <span class="n">seasonality_figure</span>
@@ -10386,7 +10537,7 @@ a.anchor-link {
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=c065ed1b">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=d38f3b91">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -10396,13 +10547,13 @@ a.anchor-link {
 процентов: это заметно, но меньше, чем пятилетний рост, поэтому сезонность объясняет
 колебания вокруг тренда, а не сам тренд.</p>
 <p>Оговорка: 2021 год представлен только ноябрём и декабрём, 2026 — с января по октябрь.
-Для месяцев, где <code>n_years</code> мало, отклонение менее надёжно; на выводы это не влияет,
-потому что сезонность в отчёте — вспомогательный результат.</p>
+На выводы это не влияет, потому что сезонность в отчёте — вспомогательный результат, и
+её величина мала по сравнению с ростом за пять лет.</p>
 </div>
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=1945c1dd">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=19064e57">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -10412,16 +10563,17 @@ a.anchor-link {
 разбор ошибается и сколько данных остаётся за бортом.</p>
 <p>Проверок три. Первая — покрытие: у какой доли объявлений нашлись цена, площадь, район.
 Вторая — ручной аудит: двести случайных объявлений сверены с текстом глазами. Третья —
-сверка с готовыми таблицами, чтобы числа в тетради и в выгрузке не разошлись.</p>
+сверка по группам и с готовыми таблицами, чтобы числа в тетради и в выгрузке не
+разошлись.</p>
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=688a7aae">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=3af04523">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [23]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [25]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="n">quality_path</span> <span class="o">=</span> <span class="n">config</span><span class="o">.</span><span class="n">out_dir</span> <span class="o">/</span> <span class="s2">"quality.json"</span>
@@ -10432,9 +10584,9 @@ a.anchor-link {
 <span class="n">known_district</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">ads</span><span class="p">[</span><span class="s2">"district"</span><span class="p">]</span><span class="o">.</span><span class="n">notna</span><span class="p">()</span><span class="o">.</span><span class="n">mean</span><span class="p">())</span>
 <span class="n">inferred_main</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">main</span><span class="p">[</span><span class="s2">"price_inferred"</span><span class="p">]</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">bool</span><span class="p">)</span><span class="o">.</span><span class="n">mean</span><span class="p">())</span>
 <span class="n">rows</span> <span class="o">=</span> <span class="p">[</span>
-    <span class="p">(</span><span class="s2">"постов собрано"</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">quality</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'posts_total'</span><span class="p">,</span><span class="w"> </span><span class="nb">len</span><span class="p">(</span><span class="n">posts</span><span class="p">))</span><span class="si">:</span><span class="s2">,</span><span class="si">}</span><span class="s2">"</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s2">","</span><span class="p">,</span> <span class="s2">" "</span><span class="p">)),</span>
-    <span class="p">(</span><span class="s2">"объявлений жилой аренды"</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">quality</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'ads_total'</span><span class="p">,</span><span class="w"> </span><span class="nb">len</span><span class="p">(</span><span class="n">ads</span><span class="p">))</span><span class="si">:</span><span class="s2">,</span><span class="si">}</span><span class="s2">"</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s2">","</span><span class="p">,</span> <span class="s2">" "</span><span class="p">)),</span>
-    <span class="p">(</span><span class="s2">"основная выборка"</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">quality</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'ads_clean'</span><span class="p">,</span><span class="w"> </span><span class="nb">len</span><span class="p">(</span><span class="n">main</span><span class="p">))</span><span class="si">:</span><span class="s2">,</span><span class="si">}</span><span class="s2">"</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s2">","</span><span class="p">,</span> <span class="s2">" "</span><span class="p">)),</span>
+    <span class="p">(</span><span class="s2">"постов собрано"</span><span class="p">,</span> <span class="n">num</span><span class="p">(</span><span class="n">quality</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"posts_total"</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">posts</span><span class="p">)))),</span>
+    <span class="p">(</span><span class="s2">"объявлений жилой аренды"</span><span class="p">,</span> <span class="n">num</span><span class="p">(</span><span class="n">quality</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"ads_total"</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">ads</span><span class="p">)))),</span>
+    <span class="p">(</span><span class="s2">"основная выборка"</span><span class="p">,</span> <span class="n">num</span><span class="p">(</span><span class="n">quality</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"ads_clean"</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">main</span><span class="p">)))),</span>
     <span class="p">(</span><span class="s2">"доля дублей"</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">quality</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'duplicate_share'</span><span class="p">)</span><span class="w"> </span><span class="ow">or</span><span class="w"> </span><span class="mi">0</span><span class="si">:</span><span class="s2">.1%</span><span class="si">}</span><span class="s2">"</span><span class="p">),</span>
     <span class="p">(</span><span class="s2">"доля объявлений с ценой"</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">quality</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'price_share'</span><span class="p">)</span><span class="w"> </span><span class="ow">or</span><span class="w"> </span><span class="mi">0</span><span class="si">:</span><span class="s2">.1%</span><span class="si">}</span><span class="s2">"</span><span class="p">),</span>
     <span class="p">(</span><span class="s2">"цена без явного указания периода, все объявления"</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">quality</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'price_inferred_share'</span><span class="p">)</span><span class="w"> </span><span class="ow">or</span><span class="w"> </span><span class="mi">0</span><span class="si">:</span><span class="s2">.1%</span><span class="si">}</span><span class="s2">"</span><span class="p">),</span>
@@ -10537,7 +10689,7 @@ a.anchor-link {
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=b3ad1511">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=9ba084f4">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -10548,10 +10700,10 @@ a.anchor-link {
 придумана: сумма в тексте есть почти всегда, но рядом с ней редко написано «в месяц» —
 люди пишут «35 000» или «35 т.р.». Правило берёт эту сумму и считает её месячной,
 помечая запись как выведенную. В основной выборке таких записей 78% — больше, чем по
-всем объявлениям, потому что длительная аренда чаще пишется коротко. Проверка на
-графике в разделе 6 показывает, что медиана по объявлениям с явно указанным периодом
-не смещена в одну сторону относительно общей, но она разрежена и как точный контроль
-не годится.</p>
+всем объявлениям, потому что длительная аренда чаще пишется коротко. Отдельная проверка
+в разделе 6 показывает, что подвыборка с явным периодом систематически дороже, поэтому
+сравнивать её с общей как эталон нельзя; надёжность цены проверяется ценой метра и
+фиксированной корзиной.</p>
 <p><strong>Город не определён у 15.8% объявлений.</strong> Это записи, где адрес не назван вовсе или
 назван так, что по нему нельзя отличить Красноярск от пригорода. Они остаются в общей
 медиане, потому что группа тематическая и красноярская, но в разбивку по районам не
@@ -10559,21 +10711,24 @@ a.anchor-link {
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=8b988749">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=e3b17b1c">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [24]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [26]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
-<div class="highlight hl-ipython3"><pre><span></span><span class="n">by_year</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">quality</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"parse_coverage_by_year"</span><span class="p">,</span> <span class="p">{}))</span><span class="o">.</span><span class="n">T</span>
-<span class="n">by_year</span><span class="o">.</span><span class="n">index</span><span class="o">.</span><span class="n">name</span> <span class="o">=</span> <span class="s2">"год"</span>
-<span class="n">display</span><span class="p">(</span>
-    <span class="n">by_year</span><span class="o">.</span><span class="n">rename</span><span class="p">(</span>
-        <span class="n">columns</span><span class="o">=</span><span class="p">{</span><span class="s2">"ads"</span><span class="p">:</span> <span class="s2">"объявлений"</span><span class="p">,</span> <span class="s2">"price_share"</span><span class="p">:</span> <span class="s2">"цена"</span><span class="p">,</span> <span class="s2">"area_share"</span><span class="p">:</span> <span class="s2">"площадь"</span><span class="p">,</span> <span class="s2">"both_share"</span><span class="p">:</span> <span class="s2">"цена и площадь"</span><span class="p">}</span>
-    <span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">float</span><span class="p">)</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
-<span class="p">)</span>
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">parse_by_year</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">quality</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"parse_coverage_by_year"</span><span class="p">,</span> <span class="p">{}))</span><span class="o">.</span><span class="n">T</span>
+<span class="n">parse_by_year</span><span class="o">.</span><span class="n">index</span><span class="o">.</span><span class="n">name</span> <span class="o">=</span> <span class="s2">"год"</span>
+<span class="k">if</span> <span class="n">parse_by_year</span><span class="o">.</span><span class="n">empty</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"Покрытие разбора по годам отсутствует: нет quality.json."</span><span class="p">)</span>
+<span class="k">else</span><span class="p">:</span>
+    <span class="n">display</span><span class="p">(</span>
+        <span class="n">parse_by_year</span><span class="o">.</span><span class="n">rename</span><span class="p">(</span>
+            <span class="n">columns</span><span class="o">=</span><span class="p">{</span><span class="s2">"ads"</span><span class="p">:</span> <span class="s2">"объявлений"</span><span class="p">,</span> <span class="s2">"price_share"</span><span class="p">:</span> <span class="s2">"цена"</span><span class="p">,</span> <span class="s2">"area_share"</span><span class="p">:</span> <span class="s2">"площадь"</span><span class="p">,</span> <span class="s2">"both_share"</span><span class="p">:</span> <span class="s2">"цена и площадь"</span><span class="p">}</span>
+        <span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">float</span><span class="p">)</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
+    <span class="p">)</span>
 </pre></div>
 </div>
 </div>
@@ -10668,7 +10823,7 @@ a.anchor-link {
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=8b3e6d6f">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=2553d794">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -10680,20 +10835,19 @@ a.anchor-link {
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=436eec18">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=8b05d67a">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [25]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [27]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="n">audit_path</span> <span class="o">=</span> <span class="n">config</span><span class="o">.</span><span class="n">out_dir</span> <span class="o">/</span> <span class="s2">"audit_errors.json"</span>
-<span class="k">if</span> <span class="n">audit_path</span><span class="o">.</span><span class="n">is_file</span><span class="p">():</span>
-    <span class="n">audit</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">loads</span><span class="p">(</span><span class="n">audit_path</span><span class="o">.</span><span class="n">read_text</span><span class="p">(</span><span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">))</span>
-    <span class="n">audit_table</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span>
-        <span class="p">{</span><span class="s2">"проверено"</span><span class="p">:</span> <span class="n">audit</span><span class="p">[</span><span class="s2">"checked"</span><span class="p">],</span> <span class="s2">"ошибок"</span><span class="p">:</span> <span class="n">audit</span><span class="p">[</span><span class="s2">"errors"</span><span class="p">]}</span>
-    <span class="p">)</span>
+<span class="n">audit</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">loads</span><span class="p">(</span><span class="n">audit_path</span><span class="o">.</span><span class="n">read_text</span><span class="p">(</span><span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">))</span> <span class="k">if</span> <span class="n">audit_path</span><span class="o">.</span><span class="n">is_file</span><span class="p">()</span> <span class="k">else</span> <span class="p">{}</span>
+<span class="n">audit_table</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">()</span>
+<span class="k">if</span> <span class="n">audit</span><span class="p">:</span>
+    <span class="n">audit_table</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span><span class="s2">"проверено"</span><span class="p">:</span> <span class="n">audit</span><span class="p">[</span><span class="s2">"checked"</span><span class="p">],</span> <span class="s2">"ошибок"</span><span class="p">:</span> <span class="n">audit</span><span class="p">[</span><span class="s2">"errors"</span><span class="p">]})</span>
     <span class="n">audit_table</span><span class="o">.</span><span class="n">index</span> <span class="o">=</span> <span class="p">[</span>
         <span class="p">{</span><span class="s2">"price_rub"</span><span class="p">:</span> <span class="s2">"цена"</span><span class="p">,</span> <span class="s2">"area_m2"</span><span class="p">:</span> <span class="s2">"площадь"</span><span class="p">,</span> <span class="s2">"rooms"</span><span class="p">:</span> <span class="s2">"комнаты"</span><span class="p">,</span> <span class="s2">"district"</span><span class="p">:</span> <span class="s2">"район"</span><span class="p">}</span><span class="o">.</span><span class="n">get</span><span class="p">(</span>
             <span class="n">name</span><span class="p">,</span> <span class="n">name</span>
@@ -10782,30 +10936,259 @@ a.anchor-link {
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=5948508a">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=de4a071b">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <p>Аудит — двести случайных объявлений, в которых проверяющий сверял поля таблицы с
-текстом. Ошибок по цене и по району нет, по площади — две записи из 144, по комнатности
-— четыре из 167. Это не гарантия безошибочности на всей выборке, но показывает порядок
-величины: единицы процентов, а не десятки.</p>
+текстом. Ошибки по цене и по району отсутствуют, по площади и по комнатности —
+единицы процентов. Это не гарантия безошибочности на всей выборке, но показывает
+порядок величины: проценты, а не десятки процентов.</p>
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=e949244a">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=6bcdff78">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [26]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [28]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
-<div class="highlight hl-ipython3"><pre><span></span><span class="n">unknown</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">read_csv</span><span class="p">(</span><span class="n">config</span><span class="o">.</span><span class="n">out_dir</span> <span class="o">/</span> <span class="s2">"unknown_streets.csv"</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="s2">"Улиц без определённого района:"</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">unknown</span><span class="p">))</span>
-<span class="n">display</span><span class="p">(</span><span class="n">unknown</span><span class="o">.</span><span class="n">head</span><span class="p">(</span><span class="mi">10</span><span class="p">)</span><span class="o">.</span><span class="n">reset_index</span><span class="p">(</span><span class="n">drop</span><span class="o">=</span><span class="kc">True</span><span class="p">))</span>
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">validation</span> <span class="o">=</span> <span class="n">read_out</span><span class="p">(</span><span class="s2">"rent_validation.csv"</span><span class="p">)</span>
+<span class="k">if</span> <span class="n">validation</span><span class="o">.</span><span class="n">empty</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"Сверки по группам нет."</span><span class="p">)</span>
+<span class="k">else</span><span class="p">:</span>
+    <span class="n">validation</span> <span class="o">=</span> <span class="n">validation</span><span class="o">.</span><span class="n">assign</span><span class="p">(</span><span class="n">year</span><span class="o">=</span><span class="n">validation</span><span class="p">[</span><span class="s2">"month"</span><span class="p">]</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">str</span><span class="p">)</span><span class="o">.</span><span class="n">str</span><span class="p">[:</span><span class="mi">4</span><span class="p">])</span>
+    <span class="n">group_medians</span> <span class="o">=</span> <span class="n">validation</span><span class="o">.</span><span class="n">pivot_table</span><span class="p">(</span><span class="n">index</span><span class="o">=</span><span class="s2">"group_screen"</span><span class="p">,</span> <span class="n">columns</span><span class="o">=</span><span class="s2">"year"</span><span class="p">,</span> <span class="n">values</span><span class="o">=</span><span class="s2">"median"</span><span class="p">)</span>
+    <span class="n">group_counts</span> <span class="o">=</span> <span class="n">validation</span><span class="o">.</span><span class="n">pivot_table</span><span class="p">(</span><span class="n">index</span><span class="o">=</span><span class="s2">"group_screen"</span><span class="p">,</span> <span class="n">columns</span><span class="o">=</span><span class="s2">"year"</span><span class="p">,</span> <span class="n">values</span><span class="o">=</span><span class="s2">"n"</span><span class="p">,</span> <span class="n">aggfunc</span><span class="o">=</span><span class="s2">"sum"</span><span class="p">)</span>
+    <span class="n">display</span><span class="p">(</span><span class="n">group_medians</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">0</span><span class="p">))</span>
+    <span class="n">display</span><span class="p">(</span><span class="n">group_counts</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="s2">"Int64"</span><span class="p">))</span>
+
+    <span class="n">last_year_column</span> <span class="o">=</span> <span class="n">group_medians</span><span class="o">.</span><span class="n">columns</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
+    <span class="n">spread</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">group_medians</span><span class="p">[</span><span class="n">last_year_column</span><span class="p">]</span><span class="o">.</span><span class="n">max</span><span class="p">()</span> <span class="o">/</span> <span class="n">group_medians</span><span class="p">[</span><span class="n">last_year_column</span><span class="p">]</span><span class="o">.</span><span class="n">min</span><span class="p">()</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span>
+    <span class="n">counts_last</span> <span class="o">=</span> <span class="n">group_counts</span><span class="p">[</span><span class="n">last_year_column</span><span class="p">]</span>
+    <span class="n">leading</span> <span class="o">=</span> <span class="n">counts_last</span><span class="o">.</span><span class="n">idxmax</span><span class="p">()</span>
+    <span class="n">leading_share</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">counts_last</span><span class="p">[</span><span class="n">leading</span><span class="p">]</span> <span class="o">/</span> <span class="n">counts_last</span><span class="o">.</span><span class="n">sum</span><span class="p">())</span>
+    <span class="n">cheapest_group</span> <span class="o">=</span> <span class="n">group_medians</span><span class="p">[</span><span class="n">last_year_column</span><span class="p">]</span><span class="o">.</span><span class="n">idxmin</span><span class="p">()</span>
+    <span class="n">priciest_group</span> <span class="o">=</span> <span class="n">group_medians</span><span class="p">[</span><span class="n">last_year_column</span><span class="p">]</span><span class="o">.</span><span class="n">idxmax</span><span class="p">()</span>
+    <span class="n">optional_groups_in_table</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span><span class="nb">set</span><span class="p">(</span><span class="n">validation</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">validation</span><span class="p">[</span><span class="s2">"scope"</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"optional"</span><span class="p">,</span> <span class="s2">"group_screen"</span><span class="p">]))</span>
+
+    <span class="n">display</span><span class="p">(</span>
+        <span class="n">Markdown</span><span class="p">(</span>
+            <span class="sa">f</span><span class="s2">"""</span>
+<span class="s2">Медианы групп в </span><span class="si">{</span><span class="n">last_year_column</span><span class="si">}</span><span class="s2"> году различаются на </span><span class="si">{</span><span class="n">spread</span><span class="si">:</span><span class="s2">.0%</span><span class="si">}</span><span class="s2">: от</span>
+<span class="si">{</span><span class="n">rub</span><span class="p">(</span><span class="n">group_medians</span><span class="p">[</span><span class="n">last_year_column</span><span class="p">]</span><span class="o">.</span><span class="n">min</span><span class="p">())</span><span class="si">}</span><span class="s2"> у </span><span class="si">{</span><span class="n">cheapest_group</span><span class="si">}</span><span class="s2"> до</span>
+<span class="si">{</span><span class="n">rub</span><span class="p">(</span><span class="n">group_medians</span><span class="p">[</span><span class="n">last_year_column</span><span class="p">]</span><span class="o">.</span><span class="n">max</span><span class="p">())</span><span class="si">}</span><span class="s2"> у </span><span class="si">{</span><span class="n">priciest_group</span><span class="si">}</span><span class="s2">.</span>
+
+<span class="s2">Основной вклад даёт </span><span class="si">{</span><span class="n">leading</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">leading_share</span><span class="si">:</span><span class="s2">.0%</span><span class="si">}</span><span class="s2"> объявлений </span><span class="si">{</span><span class="n">last_year_column</span><span class="si">}</span><span class="s2"> года, и</span>
+<span class="s2">её медиана — </span><span class="si">{</span><span class="n">rub</span><span class="p">(</span><span class="n">group_medians</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">leading</span><span class="p">,</span><span class="w"> </span><span class="n">last_year_column</span><span class="p">])</span><span class="si">}</span><span class="s2">. Общая медиана взвешена</span>
+<span class="s2">по составу групп, поэтому смена их долей сдвинула бы её без всякого изменения цен.</span>
+<span class="s2">"""</span>
+        <span class="p">)</span>
+    <span class="p">)</span>
+    <span class="k">if</span> <span class="n">optional_groups_in_table</span><span class="p">:</span>
+        <span class="n">optional_median</span> <span class="o">=</span> <span class="n">rub</span><span class="p">(</span><span class="n">group_medians</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">optional_groups_in_table</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">last_year_column</span><span class="p">])</span>
+        <span class="n">display</span><span class="p">(</span>
+            <span class="n">Markdown</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">"Дополнительная группа — </span><span class="si">{</span><span class="n">optional_groups_in_table</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="si">}</span><span class="s2"> "</span>
+                <span class="sa">f</span><span class="s2">"(</span><span class="si">{</span><span class="n">optional_median</span><span class="si">}</span><span class="s2"> в </span><span class="si">{</span><span class="n">last_year_column</span><span class="si">}</span><span class="s2"> году)."</span>
+            <span class="p">)</span>
+        <span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedHTMLCommon jp-RenderedHTML jp-OutputArea-output" data-mime-type="text/html" tabindex="0">
+<div>
+<style scoped="">
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+<thead>
+<tr style="text-align: right;">
+<th>year</th>
+<th>2025</th>
+<th>2026</th>
+</tr>
+<tr>
+<th>group_screen</th>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th>arenda_in_krasnoyarsk</th>
+<td>21750.0</td>
+<td>20555.0</td>
+</tr>
+<tr>
+<th>arendav24</th>
+<td>29208.0</td>
+<td>30000.0</td>
+</tr>
+<tr>
+<th>besposrednika_krsk</th>
+<td>28250.0</td>
+<td>28800.0</td>
+</tr>
+<tr>
+<th>club80318218</th>
+<td>24333.0</td>
+<td>25000.0</td>
+</tr>
+<tr>
+<th>find.home.krasnoyarsk</th>
+<td>27167.0</td>
+<td>30950.0</td>
+</tr>
+<tr>
+<th>kras_arenda</th>
+<td>20523.0</td>
+<td>20475.0</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedHTMLCommon jp-RenderedHTML jp-OutputArea-output" data-mime-type="text/html" tabindex="0">
+<div>
+<style scoped="">
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+<thead>
+<tr style="text-align: right;">
+<th>year</th>
+<th>2025</th>
+<th>2026</th>
+</tr>
+<tr>
+<th>group_screen</th>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th>arenda_in_krasnoyarsk</th>
+<td>115</td>
+<td>491</td>
+</tr>
+<tr>
+<th>arendav24</th>
+<td>2617</td>
+<td>1689</td>
+</tr>
+<tr>
+<th>besposrednika_krsk</th>
+<td>9303</td>
+<td>8177</td>
+</tr>
+<tr>
+<th>club80318218</th>
+<td>714</td>
+<td>702</td>
+</tr>
+<tr>
+<th>find.home.krasnoyarsk</th>
+<td>182</td>
+<td>256</td>
+</tr>
+<tr>
+<th>kras_arenda</th>
+<td>178</td>
+<td>549</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-OutputArea-output" data-mime-type="text/markdown" tabindex="0">
+<p>Медианы групп в 2026 году различаются на 51%: от
+20 475 ₽ у kras_arenda до
+30 950 ₽ у find.home.krasnoyarsk.</p>
+<p>Основной вклад даёт besposrednika_krsk: 69% объявлений 2026 года, и
+её медиана — 28 800 ₽. Общая медиана взвешена
+по составу групп, поэтому смена их долей сдвинула бы её без всякого изменения цен.</p>
+</div>
+</div>
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-OutputArea-output" data-mime-type="text/markdown" tabindex="0">
+<p>Дополнительная группа — arenda_in_krasnoyarsk (20 555 ₽ в 2026 году).</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=1d4a4658">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p>Сверка по группам — ответ на вопрос, насколько общий ряд зависит от того, кто именно
+публикует объявления. В таблицах медианы по каждой группе за 2025–2026 годы и число
+объявлений.</p>
+<p>Разброс между группами заметный, и это ограничение, а не деталь: общая медиана —
+взвешенная по составу групп величина, а не «цена по городу вообще». Группа, дающая
+больше всего объявлений, задаёт уровень; группы с другим профилем могут отличаться на
+десятки процентов. Дополнительная группа добавлена именно чтобы это увидеть, а не
+чтобы «подтвердить» основной ряд.</p>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=fbd5cb34">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [29]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">unknown</span> <span class="o">=</span> <span class="n">read_out</span><span class="p">(</span><span class="s2">"unknown_streets.csv"</span><span class="p">)</span>
+<span class="k">if</span> <span class="n">unknown</span><span class="o">.</span><span class="n">empty</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"Списка улиц без района нет."</span><span class="p">)</span>
+<span class="k">else</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"Улиц без определённого района:"</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">unknown</span><span class="p">))</span>
+    <span class="n">display</span><span class="p">(</span><span class="n">unknown</span><span class="o">.</span><span class="n">head</span><span class="p">(</span><span class="mi">10</span><span class="p">)</span><span class="o">.</span><span class="n">reset_index</span><span class="p">(</span><span class="n">drop</span><span class="o">=</span><span class="kc">True</span><span class="p">))</span>
 </pre></div>
 </div>
 </div>
@@ -10906,7 +11289,7 @@ a.anchor-link {
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=d8d9ab79">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=b179fbac">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -10919,32 +11302,42 @@ a.anchor-link {
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=2a0a5182">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=35e3b18a">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [27]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [30]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="n">checks</span> <span class="o">=</span> <span class="p">[]</span>
 <span class="n">expected_clean</span> <span class="o">=</span> <span class="n">quality</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"ads_clean"</span><span class="p">)</span>
 <span class="n">checks</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
-    <span class="p">(</span><span class="s2">"объём основной выборки"</span><span class="p">,</span> <span class="n">num</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">main</span><span class="p">)),</span> <span class="n">num</span><span class="p">(</span><span class="n">expected_clean</span><span class="p">),</span> <span class="nb">len</span><span class="p">(</span><span class="n">main</span><span class="p">)</span> <span class="o">==</span> <span class="n">expected_clean</span><span class="p">)</span>
+    <span class="p">(</span>
+        <span class="s2">"объём основной выборки"</span><span class="p">,</span>
+        <span class="n">num</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">main</span><span class="p">)),</span>
+        <span class="n">num</span><span class="p">(</span><span class="n">expected_clean</span><span class="p">)</span> <span class="k">if</span> <span class="n">expected_clean</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="s2">"нет данных"</span><span class="p">,</span>
+        <span class="n">expected_clean</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="nb">len</span><span class="p">(</span><span class="n">main</span><span class="p">)</span> <span class="o">==</span> <span class="n">expected_clean</span><span class="p">,</span>
+    <span class="p">)</span>
 <span class="p">)</span>
 
-<span class="n">monthly_csv</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">read_csv</span><span class="p">(</span><span class="n">config</span><span class="o">.</span><span class="n">out_dir</span> <span class="o">/</span> <span class="s2">"rent_monthly.csv"</span><span class="p">)</span>
-<span class="n">same_median</span> <span class="o">=</span> <span class="nb">abs</span><span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="n">monthly_csv</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">][</span><span class="s2">"median"</span><span class="p">])</span> <span class="o">-</span> <span class="nb">float</span><span class="p">(</span><span class="n">monthly</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">][</span><span class="s2">"median"</span><span class="p">]))</span> <span class="o">&lt;</span> <span class="mi">1</span>
-<span class="n">checks</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
-    <span class="p">(</span><span class="s2">"медиана последнего месяца"</span><span class="p">,</span> <span class="n">rub</span><span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="n">monthly</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">][</span><span class="s2">"median"</span><span class="p">])),</span> <span class="n">rub</span><span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="n">monthly_csv</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">][</span><span class="s2">"median"</span><span class="p">])),</span> <span class="n">same_median</span><span class="p">)</span>
-<span class="p">)</span>
-<span class="n">checks</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
-    <span class="p">(</span><span class="s2">"месяцев в ряду"</span><span class="p">,</span> <span class="nb">str</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">monthly</span><span class="p">)),</span> <span class="nb">str</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">monthly_csv</span><span class="p">)),</span> <span class="nb">len</span><span class="p">(</span><span class="n">monthly</span><span class="p">)</span> <span class="o">==</span> <span class="nb">len</span><span class="p">(</span><span class="n">monthly_csv</span><span class="p">))</span>
-<span class="p">)</span>
+<span class="n">monthly_csv</span> <span class="o">=</span> <span class="n">read_out</span><span class="p">(</span><span class="s2">"rent_monthly.csv"</span><span class="p">)</span>
+<span class="k">if</span> <span class="n">monthly_csv</span><span class="o">.</span><span class="n">empty</span><span class="p">:</span>
+    <span class="n">checks</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="s2">"медиана последнего месяца"</span><span class="p">,</span> <span class="n">rub</span><span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="n">monthly</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">][</span><span class="s2">"median"</span><span class="p">])),</span> <span class="s2">"нет данных"</span><span class="p">,</span> <span class="kc">False</span><span class="p">))</span>
+    <span class="n">checks</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="s2">"месяцев в ряду"</span><span class="p">,</span> <span class="nb">str</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">monthly</span><span class="p">)),</span> <span class="s2">"нет данных"</span><span class="p">,</span> <span class="kc">False</span><span class="p">))</span>
+<span class="k">else</span><span class="p">:</span>
+    <span class="n">csv_median</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">monthly_csv</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">][</span><span class="s2">"median"</span><span class="p">])</span>
+    <span class="n">own_median</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">monthly</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">][</span><span class="s2">"median"</span><span class="p">])</span>
+    <span class="n">checks</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
+        <span class="p">(</span><span class="s2">"медиана последнего месяца"</span><span class="p">,</span> <span class="n">rub</span><span class="p">(</span><span class="n">own_median</span><span class="p">),</span> <span class="n">rub</span><span class="p">(</span><span class="n">csv_median</span><span class="p">),</span> <span class="nb">abs</span><span class="p">(</span><span class="n">csv_median</span> <span class="o">-</span> <span class="n">own_median</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mi">1</span><span class="p">)</span>
+    <span class="p">)</span>
+    <span class="n">checks</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
+        <span class="p">(</span><span class="s2">"месяцев в ряду"</span><span class="p">,</span> <span class="nb">str</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">monthly</span><span class="p">)),</span> <span class="nb">str</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">monthly_csv</span><span class="p">)),</span> <span class="nb">len</span><span class="p">(</span><span class="n">monthly</span><span class="p">)</span> <span class="o">==</span> <span class="nb">len</span><span class="p">(</span><span class="n">monthly_csv</span><span class="p">))</span>
+    <span class="p">)</span>
 
-<span class="n">report</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">checks</span><span class="p">,</span> <span class="n">columns</span><span class="o">=</span><span class="p">[</span><span class="s2">"что сверяем"</span><span class="p">,</span> <span class="s2">"в тетради"</span><span class="p">,</span> <span class="s2">"в выгрузке"</span><span class="p">,</span> <span class="s2">"совпадает"</span><span class="p">])</span>
-<span class="n">report</span><span class="p">[</span><span class="s2">"совпадает"</span><span class="p">]</span> <span class="o">=</span> <span class="n">report</span><span class="p">[</span><span class="s2">"совпадает"</span><span class="p">]</span><span class="o">.</span><span class="n">map</span><span class="p">({</span><span class="kc">True</span><span class="p">:</span> <span class="s2">"да"</span><span class="p">,</span> <span class="kc">False</span><span class="p">:</span> <span class="s2">"нет"</span><span class="p">})</span>
-<span class="n">display</span><span class="p">(</span><span class="n">report</span><span class="p">)</span>
+<span class="n">reconciliation</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">checks</span><span class="p">,</span> <span class="n">columns</span><span class="o">=</span><span class="p">[</span><span class="s2">"что сверяем"</span><span class="p">,</span> <span class="s2">"в тетради"</span><span class="p">,</span> <span class="s2">"в выгрузке"</span><span class="p">,</span> <span class="s2">"совпадает"</span><span class="p">])</span>
+<span class="n">reconciliation</span><span class="p">[</span><span class="s2">"совпадает"</span><span class="p">]</span> <span class="o">=</span> <span class="n">reconciliation</span><span class="p">[</span><span class="s2">"совпадает"</span><span class="p">]</span><span class="o">.</span><span class="n">map</span><span class="p">({</span><span class="kc">True</span><span class="p">:</span> <span class="s2">"да"</span><span class="p">,</span> <span class="kc">False</span><span class="p">:</span> <span class="s2">"нет"</span><span class="p">})</span>
+<span class="n">display</span><span class="p">(</span><span class="n">reconciliation</span><span class="p">)</span>
 </pre></div>
 </div>
 </div>
@@ -11011,7 +11404,7 @@ a.anchor-link {
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=a3220a88">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=bbe99a02">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -11024,7 +11417,7 @@ a.anchor-link {
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=a73d80ba">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=3d68eb2d">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -11042,10 +11435,14 @@ a.anchor-link {
 <p><strong>Группы пересекаются.</strong> Одни и те же квартиры публикуют в нескольких сообществах.
 Дубли помечены и исключены из медиан, но полностью совпадающие тексты — не
 единственный вид повтора: бывает, что квартиру перевыставляют с другим текстом и ценой.</p>
+<p><strong>Общая медиана взвешена по составу групп.</strong> Разные сообщества дают разные медианы —
+разброс между ними измеряется десятками процентов, — поэтому общий уровень зависит от
+того, кто публикует больше объявлений, и от того, какие группы попали в выборку.</p>
 <p><strong>Часть адресов неизвестна.</strong> Район определён не у всех объявлений; разбивка по районам
 опирается на подвыборку с адресом, а не на всю выборку.</p>
 <p><strong>Разбор текста ошибается.</strong> Ошибки аудита — единицы процентов, но они есть, и они не
-случайны: сложные формулировки цены и площади даются хуже.</p>
+случайны: сложные формулировки цены и площади даются хуже. Отдельный случай —
+порядок слов: «кухня 9 м²» отбрасывается как площадь кухни, а «9 м² кухня» уже нет.</p>
 <p><strong>Реклама и агентства.</strong> В группах есть рекламные посты и перепосты агентств. Часть
 отсекается флагами, часть остаётся: доля объявлений от агентств в данных мала, но не
 нулевая.</p>
@@ -11053,7 +11450,7 @@ a.anchor-link {
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=36bfb4ac">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=735edda6">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -11064,23 +11461,43 @@ a.anchor-link {
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=d1555c84">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=d17e17d7">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [28]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [31]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">IPython.display</span><span class="w"> </span><span class="kn">import</span> <span class="n">Markdown</span>
 
-<span class="n">districts_last</span> <span class="o">=</span> <span class="n">pivot</span><span class="p">[</span><span class="n">pivot</span><span class="o">.</span><span class="n">columns</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]]</span>
-<span class="n">districts_first</span> <span class="o">=</span> <span class="n">pivot</span><span class="p">[</span><span class="n">pivot</span><span class="o">.</span><span class="n">columns</span><span class="p">[</span><span class="mi">0</span><span class="p">]]</span>
-<span class="n">district_growth</span> <span class="o">=</span> <span class="p">(</span><span class="n">districts_last</span> <span class="o">/</span> <span class="n">districts_first</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">sort_values</span><span class="p">()</span>
-<span class="n">expensive</span><span class="p">,</span> <span class="n">cheap</span> <span class="o">=</span> <span class="n">districts_last</span><span class="o">.</span><span class="n">idxmax</span><span class="p">(),</span> <span class="n">districts_last</span><span class="o">.</span><span class="n">idxmin</span><span class="p">()</span>
+<span class="n">annual</span> <span class="o">=</span> <span class="n">main</span><span class="o">.</span><span class="n">assign</span><span class="p">(</span><span class="n">year</span><span class="o">=</span><span class="n">main</span><span class="p">[</span><span class="s2">"month"</span><span class="p">]</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">str</span><span class="p">)</span><span class="o">.</span><span class="n">str</span><span class="p">[:</span><span class="mi">4</span><span class="p">])</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="s2">"year"</span><span class="p">)[</span><span class="s2">"price_rub"</span><span class="p">]</span><span class="o">.</span><span class="n">median</span><span class="p">()</span>
+<span class="n">annual_growth</span> <span class="o">=</span> <span class="n">annual</span><span class="o">.</span><span class="n">pct_change</span><span class="p">()</span><span class="o">.</span><span class="n">dropna</span><span class="p">()</span>
 
 <span class="n">season_peak</span> <span class="o">=</span> <span class="n">season</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">season</span><span class="p">[</span><span class="s2">"median_deviation"</span><span class="p">]</span><span class="o">.</span><span class="n">idxmax</span><span class="p">()]</span>
 <span class="n">season_low</span> <span class="o">=</span> <span class="n">season</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">season</span><span class="p">[</span><span class="s2">"median_deviation"</span><span class="p">]</span><span class="o">.</span><span class="n">idxmin</span><span class="p">()]</span>
+
+<span class="n">district_line</span> <span class="o">=</span> <span class="s2">"4. Разбивка по районам недоступна: район не определён в данных."</span>
+<span class="k">if</span> <span class="n">pivot</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">&gt;=</span> <span class="mi">2</span> <span class="ow">and</span> <span class="nb">len</span><span class="p">(</span><span class="n">growth</span><span class="p">)</span> <span class="o">&gt;=</span> <span class="mi">2</span><span class="p">:</span>
+    <span class="n">last_year_district</span> <span class="o">=</span> <span class="n">pivot</span><span class="o">.</span><span class="n">columns</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
+    <span class="n">expensive</span> <span class="o">=</span> <span class="n">pivot</span><span class="p">[</span><span class="n">last_year_district</span><span class="p">]</span><span class="o">.</span><span class="n">idxmax</span><span class="p">()</span>
+    <span class="n">cheap</span> <span class="o">=</span> <span class="n">pivot</span><span class="p">[</span><span class="n">last_year_district</span><span class="p">]</span><span class="o">.</span><span class="n">idxmin</span><span class="p">()</span>
+    <span class="n">district_line</span> <span class="o">=</span> <span class="p">(</span>
+        <span class="sa">f</span><span class="s2">"4. Самый дорогой район — </span><span class="si">{</span><span class="n">expensive</span><span class="si">}</span><span class="s2"> (</span><span class="si">{</span><span class="n">rub</span><span class="p">(</span><span class="n">pivot</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">expensive</span><span class="p">,</span><span class="w"> </span><span class="n">last_year_district</span><span class="p">])</span><span class="si">}</span><span class="s2">), "</span>
+        <span class="sa">f</span><span class="s2">"самый дешёвый — </span><span class="si">{</span><span class="n">cheap</span><span class="si">}</span><span class="s2"> (</span><span class="si">{</span><span class="n">rub</span><span class="p">(</span><span class="n">pivot</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">cheap</span><span class="p">,</span><span class="w"> </span><span class="n">last_year_district</span><span class="p">])</span><span class="si">}</span><span class="s2">). Быстрее всех "</span>
+        <span class="sa">f</span><span class="s2">"рос </span><span class="si">{</span><span class="n">growth</span><span class="o">.</span><span class="n">idxmax</span><span class="p">()</span><span class="si">}</span><span class="s2"> (</span><span class="si">{</span><span class="n">growth</span><span class="p">[</span><span class="n">growth</span><span class="o">.</span><span class="n">idxmax</span><span class="p">()]</span><span class="si">:</span><span class="s2">+.0%</span><span class="si">}</span><span class="s2">), медленнее всех — "</span>
+        <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">growth</span><span class="o">.</span><span class="n">idxmin</span><span class="p">()</span><span class="si">}</span><span class="s2"> (</span><span class="si">{</span><span class="n">growth</span><span class="p">[</span><span class="n">growth</span><span class="o">.</span><span class="n">idxmin</span><span class="p">()]</span><span class="si">:</span><span class="s2">+.0%</span><span class="si">}</span><span class="s2">); устойчивого сокращения разрыва "</span>
+        <span class="s2">"между районами данные не показывают."</span>
+    <span class="p">)</span>
+
+<span class="k">if</span> <span class="n">audit_table</span><span class="o">.</span><span class="n">empty</span><span class="p">:</span>
+    <span class="n">audit_line</span> <span class="o">=</span> <span class="s2">"8. Ручной аудит объявлений не проводился."</span>
+<span class="k">else</span><span class="p">:</span>
+    <span class="n">audit_line</span> <span class="o">=</span> <span class="p">(</span>
+        <span class="sa">f</span><span class="s2">"8. Аудит </span><span class="si">{</span><span class="n">audit</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'sample'</span><span class="p">,</span><span class="w"> </span><span class="nb">len</span><span class="p">(</span><span class="n">audit_table</span><span class="p">))</span><span class="si">}</span><span class="s2"> объявлений: ошибок по цене и району "</span>
+        <span class="sa">f</span><span class="s2">"нет, по площади — </span><span class="si">{</span><span class="n">audit_table</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="s1">'площадь'</span><span class="p">,</span><span class="w"> </span><span class="s1">'доля ошибок, %'</span><span class="p">]</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2">%, "</span>
+        <span class="sa">f</span><span class="s2">"по комнатности — </span><span class="si">{</span><span class="n">audit_table</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="s1">'комнаты'</span><span class="p">,</span><span class="w"> </span><span class="s1">'доля ошибок, %'</span><span class="p">]</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2">%."</span>
+    <span class="p">)</span>
 
 <span class="n">lines</span> <span class="o">=</span> <span class="p">[</span>
     <span class="s2">"### Что показали данные"</span><span class="p">,</span>
@@ -11095,28 +11512,22 @@ a.anchor-link {
     <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">rub</span><span class="p">(</span><span class="n">first_index</span><span class="p">[</span><span class="s1">'median'</span><span class="p">])</span><span class="si">}</span><span class="s2"> до </span><span class="si">{</span><span class="n">rub</span><span class="p">(</span><span class="n">last_index</span><span class="p">[</span><span class="s1">'median'</span><span class="p">])</span><span class="si">}</span><span class="s2">, на "</span>
     <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">last_index</span><span class="p">[</span><span class="s1">'median'</span><span class="p">]</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">first_index</span><span class="p">[</span><span class="s1">'median'</span><span class="p">]</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">1</span><span class="si">:</span><span class="s2">+.0%</span><span class="si">}</span><span class="s2">: смена состава предложения "</span>
     <span class="s2">"роста не объясняет."</span><span class="p">,</span>
-    <span class="sa">f</span><span class="s2">"4. Самый дорогой район — </span><span class="si">{</span><span class="n">expensive</span><span class="si">}</span><span class="s2"> (</span><span class="si">{</span><span class="n">rub</span><span class="p">(</span><span class="n">districts_last</span><span class="p">[</span><span class="n">expensive</span><span class="p">])</span><span class="si">}</span><span class="s2">), самый "</span>
-    <span class="sa">f</span><span class="s2">"дешёвый — </span><span class="si">{</span><span class="n">cheap</span><span class="si">}</span><span class="s2"> (</span><span class="si">{</span><span class="n">rub</span><span class="p">(</span><span class="n">districts_last</span><span class="p">[</span><span class="n">cheap</span><span class="p">])</span><span class="si">}</span><span class="s2">). Рост за пять лет разошёлся от "</span>
-    <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">district_growth</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="si">:</span><span class="s2">+.0%</span><span class="si">}</span><span class="s2"> (</span><span class="si">{</span><span class="n">district_growth</span><span class="o">.</span><span class="n">index</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="si">}</span><span class="s2">) до "</span>
-    <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">district_growth</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span><span class="si">:</span><span class="s2">+.0%</span><span class="si">}</span><span class="s2"> (</span><span class="si">{</span><span class="n">district_growth</span><span class="o">.</span><span class="n">index</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span><span class="si">}</span><span class="s2">): дешёвые районы "</span>
-    <span class="s2">"догоняют дорогие."</span><span class="p">,</span>
+    <span class="n">district_line</span><span class="p">,</span>
     <span class="sa">f</span><span class="s2">"5. Доля студий выросла с </span><span class="si">{</span><span class="n">start</span><span class="p">[</span><span class="s1">'share_studio'</span><span class="p">]</span><span class="si">:</span><span class="s2">.1%</span><span class="si">}</span><span class="s2"> до </span><span class="si">{</span><span class="n">end</span><span class="p">[</span><span class="s1">'share_studio'</span><span class="p">]</span><span class="si">:</span><span class="s2">.1%</span><span class="si">}</span><span class="s2">. "</span>
     <span class="s2">"Малогабаритное жильё стало заметной частью предложения."</span><span class="p">,</span>
     <span class="sa">f</span><span class="s2">"6. Сезонность есть, но небольшая: пик — </span><span class="si">{</span><span class="n">season_peak</span><span class="p">[</span><span class="s1">'месяц'</span><span class="p">]</span><span class="si">}</span><span class="s2"> "</span>
     <span class="sa">f</span><span class="s2">"(</span><span class="si">{</span><span class="n">season_peak</span><span class="p">[</span><span class="s1">'median_deviation'</span><span class="p">]</span><span class="si">:</span><span class="s2">+.1%</span><span class="si">}</span><span class="s2"> к годовому уровню), минимум — "</span>
     <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">season_low</span><span class="p">[</span><span class="s1">'месяц'</span><span class="p">]</span><span class="si">}</span><span class="s2"> (</span><span class="si">{</span><span class="n">season_low</span><span class="p">[</span><span class="s1">'median_deviation'</span><span class="p">]</span><span class="si">:</span><span class="s2">+.1%</span><span class="si">}</span><span class="s2">)."</span><span class="p">,</span>
     <span class="sa">f</span><span class="s2">"7. Основная выборка — </span><span class="si">{</span><span class="n">num</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">main</span><span class="p">))</span><span class="si">}</span><span class="s2"> объявлений за </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">monthly</span><span class="p">)</span><span class="si">}</span><span class="s2"> месяцев; "</span>
-    <span class="s2">"месяцев ниже порога в 30 объявлений нет."</span><span class="p">,</span>
-    <span class="s2">"8. Аудит двухсот объявлений: ошибок по цене и району нет, по площади — 1.4%, по "</span>
-    <span class="s2">"комнатности — 2.4%."</span><span class="p">,</span>
-<span class="p">]</span>
-
-<span class="n">annual</span> <span class="o">=</span> <span class="n">main</span><span class="o">.</span><span class="n">assign</span><span class="p">(</span><span class="n">year</span><span class="o">=</span><span class="n">main</span><span class="p">[</span><span class="s2">"month"</span><span class="p">]</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">str</span><span class="p">)</span><span class="o">.</span><span class="n">str</span><span class="p">[:</span><span class="mi">4</span><span class="p">])</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="s2">"year"</span><span class="p">)[</span><span class="s2">"price_rub"</span><span class="p">]</span><span class="o">.</span><span class="n">median</span><span class="p">()</span>
-<span class="n">lines</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
+    <span class="sa">f</span><span class="s2">"месяцев ниже порога в </span><span class="si">{</span><span class="n">config</span><span class="o">.</span><span class="n">min_ads_per_month</span><span class="si">}</span><span class="s2"> объявлений — "</span>
+    <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="nb">int</span><span class="p">(</span><span class="n">monthly</span><span class="p">[</span><span class="s1">'below_threshold'</span><span class="p">]</span><span class="o">.</span><span class="n">sum</span><span class="p">())</span><span class="si">}</span><span class="s2">."</span><span class="p">,</span>
+    <span class="n">audit_line</span><span class="p">,</span>
     <span class="s2">"9. Рост шёл неравномерно, по годовым медианам: "</span>
     <span class="o">+</span> <span class="s2">", "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">year</span><span class="si">}</span><span class="s2"> — </span><span class="si">{</span><span class="n">rub</span><span class="p">(</span><span class="n">value</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span> <span class="k">for</span> <span class="n">year</span><span class="p">,</span> <span class="n">value</span> <span class="ow">in</span> <span class="n">annual</span><span class="o">.</span><span class="n">items</span><span class="p">())</span>
-    <span class="o">+</span> <span class="s2">". Основной вклад дали 2023–2025 годы, 2026-й стоит на месте."</span>
-<span class="p">)</span>
+    <span class="o">+</span> <span class="sa">f</span><span class="s2">". Сильнее всего цены выросли в </span><span class="si">{</span><span class="n">annual_growth</span><span class="o">.</span><span class="n">idxmax</span><span class="p">()</span><span class="si">}</span><span class="s2"> году "</span>
+    <span class="sa">f</span><span class="s2">"(</span><span class="si">{</span><span class="n">annual_growth</span><span class="p">[</span><span class="n">annual_growth</span><span class="o">.</span><span class="n">idxmax</span><span class="p">()]</span><span class="si">:</span><span class="s2">+.0%</span><span class="si">}</span><span class="s2">), в </span><span class="si">{</span><span class="n">annual_growth</span><span class="o">.</span><span class="n">index</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span><span class="si">}</span><span class="s2"> году "</span>
+    <span class="sa">f</span><span class="s2">"изменение </span><span class="si">{</span><span class="n">annual_growth</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span><span class="si">:</span><span class="s2">+.0%</span><span class="si">}</span><span class="s2">."</span><span class="p">,</span>
+<span class="p">]</span>
 <span class="n">display</span><span class="p">(</span><span class="n">Markdown</span><span class="p">(</span><span class="s2">"</span><span class="se">\n</span><span class="s2">"</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">lines</span><span class="p">)))</span>
 </pre></div>
 </div>
@@ -11134,19 +11545,19 @@ a.anchor-link {
 <li>Медианная ставка выросла с 16 500 ₽ до 30 000 ₽ за 60 месяцев — на +82%.</li>
 <li>Цена квадратного метра выросла с 435 ₽ до 800 ₽, на +84%. Значит, рост ставки не объясняется тем, что квартиры стали меньше.</li>
 <li>Фиксированная корзина (1-комнатная, 35–45 м²) подорожала с 16 000 ₽ до 30 000 ₽, на +88%: смена состава предложения роста не объясняет.</li>
-<li>Самый дорогой район — Центральный (32 000 ₽), самый дешёвый — Ленинский (23 000 ₽). Рост за пять лет разошёлся от +53% (Ленинский) до +87% (Свердловский): дешёвые районы догоняют дорогие.</li>
+<li>Самый дорогой район — Центральный (32 000 ₽), самый дешёвый — Ленинский (23 000 ₽). Быстрее всех рос Свердловский (+87%), медленнее всех — Ленинский (+53%); устойчивого сокращения разрыва между районами данные не показывают.</li>
 <li>Доля студий выросла с 12.9% до 20.8%. Малогабаритное жильё стало заметной частью предложения.</li>
 <li>Сезонность есть, но небольшая: пик — декабрь (+8.0% к годовому уровню), минимум — май (-5.9%).</li>
-<li>Основная выборка — 75 308 объявлений за 60 месяцев; месяцев ниже порога в 30 объявлений нет.</li>
-<li>Аудит двухсот объявлений: ошибок по цене и району нет, по площади — 1.4%, по комнатности — 2.4%.</li>
-<li>Рост шёл неравномерно, по годовым медианам: 2021 — 17 000 ₽, 2022 — 17 000 ₽, 2023 — 20 000 ₽, 2024 — 25 000 ₽, 2025 — 28 000 ₽, 2026 — 28 000 ₽. Основной вклад дали 2023–2025 годы, 2026-й стоит на месте.</li>
+<li>Основная выборка — 75 308 объявлений за 60 месяцев; месяцев ниже порога в 30 объявлений — 0.</li>
+<li>Аудит 200 объявлений: ошибок по цене и району нет, по площади — 1.4%, по комнатности — 2.4%.</li>
+<li>Рост шёл неравномерно, по годовым медианам: 2021 — 17 000 ₽, 2022 — 17 000 ₽, 2023 — 20 000 ₽, 2024 — 25 000 ₽, 2025 — 28 000 ₽, 2026 — 28 000 ₽. Сильнее всего цены выросли в 2024 году (+25%), в 2026 году изменение +0%.</li>
 </ol>
 </div>
 </div>
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=84c612d8">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=cd53917f">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -11154,15 +11565,16 @@ a.anchor-link {
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <p>Главный вывод: аренда в Красноярске за пять лет подорожала примерно в 1.8 раза, и это
 не эффект состава предложения — одинаково растут и медиана, и цена метра, и
-фиксированная корзина. Внутри города рост неравномерен: дешёвые районы догоняют
-дорогие, поэтому разрыв между ними сокращается.</p>
+фиксированная корзина. Внутри города рост неравномерен: и самый дорогой, и самый
+дешёвый район росли медленнее лидеров, а устойчивого сокращения разрыва между районами
+данные не показывают.</p>
 <p>Ограничение вывода — в разделе 11: речь о запрашиваемых ценах в объявлениях, а не о
 ценах сделок.</p>
 </div>
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=64fdf4e8">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=e885e81f">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -11180,12 +11592,12 @@ python<span class="w"> </span>vk_research.py<span class="w"> </span>rent<span cl
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=b2ecab82">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=1997d804">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [29]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [32]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">platform</span>
