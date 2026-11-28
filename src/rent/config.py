@@ -184,3 +184,12 @@ def load_rent_config(path: Path | str) -> RentConfig:
         min_ads_per_month=int(validation["min_ads_per_month"]),
         root=root,
     )
+
+
+def repo_root(start: Path | None = None) -> Path:
+    """Найти корень проекта: ближайший каталог вверх, где есть `src/rent`."""
+    current = (start or Path.cwd()).resolve()
+    for candidate in (current, *current.parents):
+        if (candidate / "src" / "rent" / "__init__.py").is_file():
+            return candidate
+    raise ConfigError(f"Не удалось найти корень проекта выше {current}: нет src/rent/__init__.py.")

@@ -1,8 +1,9 @@
 from datetime import date
+from pathlib import Path
 
 import pytest
 
-from src.rent.config import ConfigError, load_rent_config
+from src.rent.config import ConfigError, load_rent_config, repo_root
 
 FIXTURE = "tests/fixtures/rent/rent.yaml"
 
@@ -14,6 +15,16 @@ optional_groups: [arenda_in_krasnoyarsk]
 paths: {raw: data/rent/raw, out: data/rent/out, streets: data/rent/streets.csv, microdistricts: data/rent/microdistricts.csv}
 validation: {monthly_price_min: 3000, monthly_price_max: 500000, area_min: 8, area_max: 300, min_ads_per_month: 30}
 """
+
+
+def test_repo_root_finds_project_from_notebooks_dir():
+    root = Path(__file__).resolve().parents[1]
+    assert repo_root(root / "notebooks") == root
+
+
+def test_repo_root_raises_outside_project(tmp_path):
+    with pytest.raises(ConfigError):
+        repo_root(tmp_path)
 
 
 def test_loads_period_groups_and_resolves_paths():
