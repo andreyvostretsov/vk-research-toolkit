@@ -1,0 +1,152 @@
+"""Подкоманды рыночной ветки: `collect`, `build`, `report`."""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import sys
+from pathlib import Path
+from typing import Any
+
+import pandas as pd
+
+from .aggregate import quality_report
+from .clean import build_ads
+from .collect import collect_posts
+from .config import ConfigError, RentConfig, load_rent_config
+from .geo import GeoResolver
+from .report import unknown_streets_table, write_plots, write_readme, write_tables
+
+ADS_FILE = "ads.csv"
+
+
+def add_rent_parser(subparsers: Any) -> None:
+    """Зарегистрировать `rent` с вложенными командами."""
+    rent = subparsers.add_parser(
+        "rent", help="Rent market branch: collect posts, build ads, write report."
+    )
+    rent_sub = rent.add_subparsers(dest="rent_command", required=True)
+
+    collect = rent_sub.add_parser("collect", help="Collect wall posts into data/rent/raw.")
+    collect.add_argument("--config", required=True, help="Path to rent.yaml.")
+    collect.add_argument("--refresh", action="store_true", help="Re-download from scratch.")
+    collect.add_argument("--token", default=None, help="VK token; defaults to VK_TOKEN.")
+    collect.add_argument("--delay", type=float, default=0.34, help="Pause between requests.")
+
+    build = rent_sub.add_parser("build", help="JSONL posts -> ads.csv.")
+    build.add_argument("--config", required=True, help="Path to rent.yaml.")
+
+    report = rent_sub.add_parser("report", help="ads.csv -> tables, plots, quality.json.")
+    report.add_argument("--config", required=True, help="Path to rent.yaml.")
+
+
+def _read_posts(raw_dir: Path) -> list[dict[str, Any]]:
+    posts: list[dict[str, Any]] = []
+    for path in sorted(raw_dir.glob("*.jsonl")):
+        for line in path.read_text(encoding="utf-8").splitlines():
+            line = line.strip()
+            if not line:
+                continue
+            try:
+                posts.append(json.loads(line))
+            except json.JSONDecodeError:
+                continue
+    return posts
+
+
+def _collect(config: RentConfig, args: argparse.Namespace) -> int:
+    from ..vk_collector import VKClient
+
+    token = args.token or os.getenv("VK_TOKEN", "")
+    if not token:
+        print("VK_TOKEN не задан. Положите его в .env или передайте --token.", file=sys.stderr)
+        return 2
+
+    client = VKClient(
+        token=token,
+        api_version=os.getenv("VK_API_VERSION", "5.199"),
+        delay=args.delay,
+        timezone_name=config.timezone,
+    )
+    print(f"Сбор в {config.raw_dir} ...")
+    try:
+        results = collect_posts(config, client, refresh=args.refresh)
+    except RuntimeError as exc:
+        print(str(exc), file=sys.stderr)
+        return 1
+
+    for result in results:
+        print(
+            f"{result.group}: постов={result.posts} "
+            f"с {result.oldest} по {result.newest}"
+        )
+    return 0 if results else 1
+
+
+def _build(config: RentConfig) -> int:
+    if not config.raw_dir.is_dir():
+        print(f"Нет каталога с постами: {config.raw_dir}. Сначала запустите rent collect.", file=sys.stderr)
+        return 2
+    posts = _read_posts(config.raw_dir)
+    if not posts:
+        print(f"В {config.raw_dir} нет собранных постов. Сначала запустите rent collect.", file=sys.stderr)
+        return 2
+
+    resolver = GeoResolver.from_csv(config.streets_csv, config.microdistricts_csv)
+    ads = build_ads(posts, resolver, config)
+    config.out_dir.mkdir(parents=True, exist_ok=True)
+    target = config.out_dir / ADS_FILE
+    ads.to_csv(target, index=False, encoding="utf-8")
+    print(f"Постов: {len(posts)}; объявлений в таблице: {len(ads)}")
+    print(f"Таблица: {target}")
+    return 0
+
+
+def _report(config: RentConfig) -> int:
+    target = config.out_dir / ADS_FILE
+    if not target.is_file():
+        print(f"Нет таблицы объявлений: {target}. Сначала запустите rent build.", file=sys.stderr)
+        return 2
+
+    ads = pd.read_csv(target)
+    posts_total = sum(
+        1
+        for path in config.raw_dir.glob("*.jsonl")
+        for line in path.read_text(encoding="utf-8").splitlines()
+        if line.strip()
+    )
+    unknown = unknown_streets_table(ads)
+    quality = quality_report(ads, posts_total=posts_total, unknown_streets=list(unknown["street"]))
+    paths = write_tables(
+        ads,
+        config.out_dir,
+        quality,
+        optional_groups=config.optional_groups,
+        min_ads_per_month=config.min_ads_per_month,
+    )
+    write_plots(ads, config.out_dir)
+    write_readme(config.out_dir, quality, config)
+
+    for name, path in paths.items():
+        print(f"{name}: {path}")
+    print(f"Таблицы и графики: {config.out_dir}")
+    return 0
+
+
+def rent_main(args: argparse.Namespace) -> int:
+    """Точка входа рыночной ветки; вызывается до загрузки `ProjectProfile`."""
+    try:
+        config = load_rent_config(Path(args.config))
+        command = getattr(args, "rent_command", None)
+        if command == "collect":
+            return _collect(config, args)
+        if command == "build":
+            return _build(config)
+        if command == "report":
+            return _report(config)
+        print(f"Неизвестная команда rent: {command}", file=sys.stderr)
+        return 2
+    except (ConfigError, FileNotFoundError) as exc:
+        print(str(exc), file=sys.stderr)
+        return 2

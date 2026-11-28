@@ -48,6 +48,10 @@ def build_parser() -> argparse.ArgumentParser:
     analyze = subparsers.add_parser("analyze", help="Run the analysis pipeline.")
     _add_project(analyze)
     analyze.add_argument("--input", default=None, help="Optional CSV override.")
+
+    from .rent.cli import add_rent_parser
+
+    add_rent_parser(subparsers)
     return parser
 
 
@@ -143,6 +147,10 @@ def _collect(profile: ProjectProfile, args: argparse.Namespace) -> int:
 def main(argv: list[str] | None = None) -> int:
     load_dotenv()
     args = build_parser().parse_args(argv)
+    if getattr(args, "command", None) == "rent":
+        from .rent.cli import rent_main
+
+        return rent_main(args)
     try:
         profile = _load_profile(args.project)
         if args.command == "analyze":

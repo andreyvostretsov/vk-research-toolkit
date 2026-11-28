@@ -58,6 +58,15 @@ def test_writes_four_png(tmp_path):
     assert all(path.stat().st_size > 1000 for path in files)
 
 
+def test_writes_unknown_streets(tmp_path):
+    df = sample()
+    df["district"] = None
+    df["text"] = "Сдам 1-к, ул. Копылова 10"
+    write_tables(df, tmp_path, {"posts_total": 1})
+    rows = pd.read_csv(tmp_path / "unknown_streets.csv")
+    assert list(rows["street"]) == ["копылова"]
+
+
 def test_readme_mentions_asking_prices(tmp_path):
     path = write_readme(tmp_path, {"posts_total": 1}, None)
     text = path.read_text(encoding="utf-8")

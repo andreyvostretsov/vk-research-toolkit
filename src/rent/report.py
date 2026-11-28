@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import json
+import re
+from collections import Counter
 from pathlib import Path
 from typing import Any, Sequence
 
@@ -26,6 +28,24 @@ from .clean import clean_ads  # noqa: E402
 
 VALIDATION_MONTHS = tuple(f"{year}-{month:02d}" for year in (2025, 2026) for month in range(1, 13))
 VALIDATION_COLUMNS = ["group_screen", "scope", "month", "n", "median"]
+UNKNOWN_STREETS_COLUMNS = ["street", "count"]
+STREET_IN_TEXT_RE = re.compile(
+    r"(?:\bул\.?|\bулица)\s+([а-яёa-z][а-яёa-z\-]{2,})", re.IGNORECASE
+)
+
+
+def unknown_streets_table(ads: pd.DataFrame) -> pd.DataFrame:
+    """Улицы из объявлений без определённого района — очередь на пополнение словаря."""
+    if ads.empty or "text" not in ads.columns:
+        return pd.DataFrame(columns=UNKNOWN_STREETS_COLUMNS)
+    district = ads["district"] if "district" in ads.columns else pd.Series([None] * len(ads))
+    texts = ads.loc[district.isna(), "text"].astype(str)
+    counts: Counter[str] = Counter()
+    for text in texts:
+        for match in STREET_IN_TEXT_RE.finditer(text):
+            counts[match.group(1).lower()] += 1
+    rows = [{"street": street, "count": count} for street, count in counts.most_common()]
+    return pd.DataFrame(rows, columns=UNKNOWN_STREETS_COLUMNS)
 
 
 def _write_csv(frame: pd.DataFrame, path: Path) -> Path:
@@ -121,6 +141,9 @@ def write_tables(
     paths["rent_index"] = _write_csv(index_table(main), target / "rent_index.csv")
     paths["rent_validation"] = _write_csv(
         _validation_table(ads, optional_groups), target / "rent_validation.csv"
+    )
+    paths["unknown_streets"] = _write_csv(
+        unknown_streets_table(ads), target / "unknown_streets.csv"
     )
 
     quality_path = target / "quality.json"
