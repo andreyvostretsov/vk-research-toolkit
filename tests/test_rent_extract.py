@@ -51,6 +51,64 @@ def test_flags():
     assert parse_ad("Сниму 1-к до 30 000").is_demand
 
 
+def test_kitchen_area_is_not_living_area():
+    ad = parse_ad("Сдается однокомнатная квартира. Кухня-9м, комната 20м, цена 25000 в месяц")
+    assert (ad.area_m2, ad.rooms) == (20, 1)
+
+
+def test_area_after_kitchen_in_list_is_kept():
+    ad = parse_ad("Сдаем студию. Есть мебель на кухне, 18 кв.м., 2 этаж, 21000 в месяц")
+    assert ad.area_m2 == 18
+
+
+def test_room_in_shared_flat_is_not_rooms_count():
+    ad = parse_ad(
+        "Сдам КОМНАТУ девушке. Комната 12 кв. метров в 3-х комнатной квартире, этаж 4/5."
+    )
+    assert ad.rooms == -1
+
+
+def test_rooms_from_word_forms():
+    assert parse_ad("Сдам однокомнатную квартиру, 32 м², 20500 рублей в месяц").rooms == 1
+    assert parse_ad("Сдам двухкомнатную квартиру, 54 м², 40000").rooms == 2
+    assert parse_ad("Сдам трёхкомнатную квартиру, 70 м², 50000").rooms == 3
+
+
+def test_area_without_square_unit():
+    ad = parse_ad("Сдаю квартиру на Вавилова 96. 34м, 2 этаж. Цена 23000")
+    assert ad.area_m2 == 34
+
+
+def test_flat_without_room_count_is_apartment():
+    ad = parse_ad("Сдаётся шикарная квартира на Взлетке, площадь 57 кв.м, 40000")
+    assert (ad.segment, ad.rooms) == ("apartment", None)
+
+
+def test_nearby_shops_are_not_commercial():
+    ad = parse_ad("Сдам гостинку-студию, рядом магазины и парк, детский сад во дворе")
+    assert ad.is_commercial is False
+
+
+def test_rooms_with_h_suffix():
+    ad = parse_ad("Сдам 2-х комнатную квартиру, Судостроительная, 31Д, 32000 в месяц")
+    assert ad.rooms == 2
+
+
+def test_price_marker_beats_month_marker():
+    ad = parse_ad(
+        "Цена: 19000 Адрес: Красноярск, скидка 7000р за 11й месяц проживания. Залог 19000р"
+    )
+    assert ad.price_rub == 19000
+
+
+def test_room_template_wins_over_later_studio_word():
+    ad = parse_ad(
+        "Сдам без посредников: комната, 14м² Цена: 13000 "
+        "Сдам в хорошей инфраструктуре гостинку 14 кВ.м, джамбульская 2"
+    )
+    assert ad.rooms == -1
+
+
 def test_confidence():
     assert parse_ad("Сдам 1-к 38 м², 30 000 в месяц").parse_confidence == "high"
     assert parse_ad("Сдам 1-к, 30 000 в месяц").parse_confidence == "medium"

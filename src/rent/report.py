@@ -39,9 +39,11 @@ def unknown_streets_table(ads: pd.DataFrame) -> pd.DataFrame:
     if ads.empty or "text" not in ads.columns:
         return pd.DataFrame(columns=UNKNOWN_STREETS_COLUMNS)
     district = ads["district"] if "district" in ads.columns else pd.Series([None] * len(ads))
-    texts = ads.loc[district.isna(), "text"].astype(str)
+    texts = ads.loc[district.isna(), "text"]
     counts: Counter[str] = Counter()
     for text in texts:
+        if not isinstance(text, str):
+            continue
         for match in STREET_IN_TEXT_RE.finditer(text):
             counts[match.group(1).lower()] += 1
     rows = [{"street": street, "count": count} for street, count in counts.most_common()]

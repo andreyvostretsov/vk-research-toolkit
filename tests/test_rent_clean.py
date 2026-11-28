@@ -39,6 +39,17 @@ def test_exact_duplicate_within_window():
     assert pd.isna(result.loc[2, "duplicate_of"])
 
 
+def test_exact_duplicate_without_price_is_marked():
+    nan = float("nan")
+    df = pd.DataFrame(
+        [
+            _ad(1, "2024-01-01", "Разыгрываем бесплатный ранний доступ", price=nan, area=nan),
+            _ad(2, "2024-01-03", "Разыгрываем бесплатный ранний доступ", price=nan, area=nan),
+        ]
+    )
+    assert mark_duplicates(df).loc[1, "duplicate_of"] == 1
+
+
 def test_near_duplicate_within_window():
     df = pd.DataFrame(
         [

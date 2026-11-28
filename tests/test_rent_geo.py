@@ -34,6 +34,25 @@ def test_no_address():
     assert place == Place(district=None, microdistrict=None, street=None, in_city=None)
 
 
+def test_explicit_district_takes_first_mention():
+    resolver = GeoResolver(streets={}, microdistricts={})
+    place = resolver.resolve(
+        "Железнодорожный р-н, ул. Дубровинского, квартира в центральном районе города"
+    )
+    assert place.district == "Железнодорожный"
+
+
+def test_yo_is_normalized_in_dictionary_keys():
+    resolver = GeoResolver(streets={"черёмушки": "Свердловский"}, microdistricts={})
+    assert resolver.resolve("ул. Черемушки 5").district == "Свердловский"
+
+
+def test_default_other_cities():
+    resolver = GeoResolver(streets={}, microdistricts={})
+    place = resolver.resolve("Железногорск, ул. Южная 39")
+    assert place.in_city is False and place.district == "пригород"
+
+
 def test_all_seven_districts_present():
     assert len(DISTRICTS) == 7 and "Центральный" in DISTRICTS
 

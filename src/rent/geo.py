@@ -25,6 +25,19 @@ DISTRICTS: tuple[str, ...] = (
 
 SUBURB_DISTRICT = "пригород"
 
+# Города-спутники и посёлки, которые в объявлениях выдают себя за Красноярск.
+DEFAULT_OTHER_CITIES: tuple[str, ...] = (
+    "дивногорск",
+    "сосновоборск",
+    "железногорск",
+    "емельяново",
+    "солонцы",
+    "березовка",
+    "дрокино",
+    "маганск",
+    "куваршино",
+)
+
 STREET_MARKERS = ("ул", "улица", "пр", "проспект", "пер", "переулок", "ш", "шоссе")
 MICRODISTRICT_MARKERS = ("мкр", "микрорайон")
 
@@ -65,29 +78,50 @@ def _district_stems() -> dict[re.Pattern[str], str]:
 
 _DISTRICT_STEMS = _district_stems()
 
-
-def _longest_match(low: str, keys: Iterable[str]) -> str | None:
-    best: str | None = None
-    for key in keys:
-        if not key:
-            continue
-        if _word(key).search(low) and (best is None or len(key) > len(best)):
-            best = key
-    return best
+TOKEN_RE = re.compile(r"[a-zа-я0-9][a-zа-я0-9\-]*")
+STREET_MARKER_WORDS = frozenset(STREET_MARKERS)
+MICRODISTRICT_MARKER_WORDS = frozenset(MICRODISTRICT_MARKERS)
 
 
-def _after_marker(low: str, markers: Sequence[str], keys: Iterable[str]) -> str | None:
-    """Улица или микрорайон, названные сразу после маркера («ул. Ленина»)."""
-    best: str | None = None
-    for key in keys:
-        if not key:
-            continue
-        for marker in markers:
-            if re.search(rf"(?<!\w){marker}\.?\s+{re.escape(key)}(?!\w)", low):
-                if best is None or len(key) > len(best):
-                    best = key
+def _key(value: str) -> str:
+    """Ключ словаря в том же виде, что и текст: нижний регистр, ё → е."""
+    return " ".join(str(value).split()).lower().replace("ё", "е")
+
+
+def _max_words(keys: Iterable[str]) -> int:
+    return max((len(key.split()) for key in keys), default=1)
+
+
+def _positional_matches(
+    low: str, keys: Mapping[str, str]
+) -> tuple[list[str], list[tuple[int, str]]]:
+    """Найти ключи словаря в тексте по токенам, а не перебором всех ключей."""
+    words = TOKEN_RE.findall(low)
+    if not words:
+        return words, []
+    size = _max_words(keys)
+    found: list[tuple[int, str]] = []
+    for index in range(len(words)):
+        for length in range(1, size + 1):
+            if index + length > len(words):
                 break
-    return best
+            candidate = " ".join(words[index : index + length])
+            if candidate in keys:
+                found.append((index, candidate))
+    return words, found
+
+
+def _pick(words: list[str], found: list[tuple[int, str]], markers: frozenset[str]) -> str | None:
+    """Сначала совпадение сразу после маркера («ул. Ленина»), потом самое длинное."""
+    after = [
+        (index, key)
+        for index, key in found
+        if index > 0 and words[index - 1] in markers
+    ]
+    pool = after or found
+    if not pool:
+        return None
+    return max(pool, key=lambda item: (len(item[1]), -item[0]))[1]
 
 
 class GeoResolver:
@@ -95,20 +129,18 @@ class GeoResolver:
         self,
         streets: Mapping[str, str],
         microdistricts: Mapping[str, str],
-        other_cities: Sequence[str] = (),
+        other_cities: Sequence[str] = DEFAULT_OTHER_CITIES,
     ) -> None:
-        self.streets = {str(key).strip().lower(): value for key, value in streets.items()}
-        self.microdistricts = {
-            str(key).strip().lower(): value for key, value in microdistricts.items()
-        }
-        self.other_cities = tuple(str(item).strip().lower() for item in other_cities)
+        self.streets = {_key(key): value for key, value in streets.items()}
+        self.microdistricts = {_key(key): value for key, value in microdistricts.items()}
+        self.other_cities = tuple(_key(item) for item in other_cities)
 
     @classmethod
     def from_csv(
         cls,
         streets_csv: Path | str,
         microdistricts_csv: Path | str,
-        other_cities: Sequence[str] = (),
+        other_cities: Sequence[str] = DEFAULT_OTHER_CITIES,
     ) -> "GeoResolver":
         return cls(
             streets=_read_csv(Path(streets_csv), "street"),
@@ -120,8 +152,10 @@ class GeoResolver:
         low = _normalize(text)
 
         district = self._explicit_district(low)
-        microdistrict = self._microdistrict(low)
-        street = self._street(low)
+        words, micro_found = _positional_matches(low, self.microdistricts)
+        _, street_found = _positional_matches(low, self.streets)
+        microdistrict = _pick(words, micro_found, MICRODISTRICT_MARKER_WORDS)
+        street = _pick(words, street_found, STREET_MARKER_WORDS)
 
         is_suburb = bool(SUBURB_RE.search(low)) or any(
             _word(city).search(low) for city in self.other_cities
@@ -148,16 +182,12 @@ class GeoResolver:
         )
 
     def _explicit_district(self, low: str) -> str | None:
-        found = [name for pattern, name in _DISTRICT_STEMS.items() if pattern.search(low)]
-        return found[0] if found else None
-
-    def _microdistrict(self, low: str) -> str | None:
-        keys = self.microdistricts.keys()
-        return _after_marker(low, MICRODISTRICT_MARKERS, keys) or _longest_match(low, keys)
-
-    def _street(self, low: str) -> str | None:
-        keys = self.streets.keys()
-        return _after_marker(low, STREET_MARKERS, keys) or _longest_match(low, keys)
+        found = [
+            (match.start(), name)
+            for pattern, name in _DISTRICT_STEMS.items()
+            if (match := pattern.search(low))
+        ]
+        return min(found)[1] if found else None
 
 
 def _read_csv(path: Path, key_column: str) -> dict[str, str]:

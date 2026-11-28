@@ -67,6 +67,16 @@ def _write_rows(path: Path, rows: Iterable[dict[str, Any]]) -> None:
     path.write_text(text + ("\n" if text else ""), encoding="utf-8")
 
 
+def _append_rows(path: Path, rows: Iterable[dict[str, Any]]) -> None:
+    """Дописать страницу в конец файла: перезапись всего JSONL делает сбор квадратичным."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    text = "\n".join(json.dumps(row, ensure_ascii=False) for row in rows)
+    if not text:
+        return
+    with path.open("a", encoding="utf-8", newline="\n") as handle:
+        handle.write(text + "\n")
+
+
 def _collect_group(
     config: RentConfig,
     client: Any,
@@ -129,7 +139,7 @@ def _collect_group(
         if fresh:
             rows.extend(fresh)
             stored += len(fresh)
-            _write_rows(path, rows)
+            _append_rows(path, fresh)
         if reached_start:
             break
 

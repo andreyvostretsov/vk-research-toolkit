@@ -109,7 +109,7 @@ def _report(config: RentConfig) -> int:
         print(f"Нет таблицы объявлений: {target}. Сначала запустите rent build.", file=sys.stderr)
         return 2
 
-    ads = pd.read_csv(target)
+    ads = pd.read_csv(target, low_memory=False)
     posts_total = sum(
         1
         for path in config.raw_dir.glob("*.jsonl")
@@ -118,6 +118,9 @@ def _report(config: RentConfig) -> int:
     )
     unknown = unknown_streets_table(ads)
     quality = quality_report(ads, posts_total=posts_total, unknown_streets=list(unknown["street"]))
+    audit_path = config.out_dir / "audit_errors.json"
+    if audit_path.is_file():
+        quality["audit_errors"] = json.loads(audit_path.read_text(encoding="utf-8"))
     paths = write_tables(
         ads,
         config.out_dir,

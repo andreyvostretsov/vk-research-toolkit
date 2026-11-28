@@ -46,8 +46,6 @@ ADS_COLUMNS: tuple[str, ...] = (
 
 TEXT_LIMIT = 2000
 SHINGLE_SIZE = 4
-# Шинглы, встречающиеся чаще, — это шаблонные фразы, по ним пары не ищем.
-MAX_SHINGLE_FREQ = 25
 
 URL_RE = re.compile(r"https?://\S+|www\.\S+")
 PHONE_RE = re.compile(
@@ -130,6 +128,9 @@ def mark_duplicates(
     norm = [normalize_text(text) for text in result.get("text", pd.Series([""] * len(result)))]
     prices = list(result["price_rub"]) if "price_rub" in result.columns else [None] * len(result)
     areas = list(result["area_m2"]) if "area_m2" in result.columns else [None] * len(result)
+    # NaN после read_csv не равен сам себе, поэтому в ключ дедупликации идёт None.
+    prices = [None if pd.isna(value) else value for value in prices]
+    areas = [None if pd.isna(value) else value for value in areas]
     post_ids = list(result["post_id"]) if "post_id" in result.columns else list(range(len(result)))
 
     count = len(result)
@@ -151,22 +152,17 @@ def mark_duplicates(
         latest_original[key] = position
 
     # Близкий дубль: шинглы по 4 слова, Жаккар ≥ порога, только без метки и при той же цене.
+    # Индекс строится по крайним шинглам: у почти одинаковых текстов они совпадают с
+    # вероятностью не ниже Жаккара, а перебор всех общих шинглов на 200 тысячах
+    # объявлений был бы квадратичным.
     shingles = [_shingles(text) for text in norm]
     index: dict[tuple[str, ...], list[int]] = {}
-    for position in range(count):
-        for shingle in shingles[position]:
-            index.setdefault(shingle, []).append(position)
-
     for position in order:
         if duplicates[position] is not None or not shingles[position]:
             continue
-        candidates: set[int] = set()
-        for shingle in shingles[position]:
-            bucket = index[shingle]
-            if len(bucket) > MAX_SHINGLE_FREQ:
-                continue
-            candidates.update(bucket)
-        for candidate in sorted(candidates):
+        own = shingles[position]
+        keys = {min(own), max(own)}
+        for candidate in {item for key in keys for item in index.get(key, ())}:
             if candidate == position or duplicates[candidate] is not None:
                 continue
             if _day_gap(dates[position], dates[candidate]) > near_days:
@@ -177,8 +173,11 @@ def mark_duplicates(
                 and prices[position] != prices[candidate]
             ):
                 continue
-            if _jaccard(shingles[position], shingles[candidate]) >= jaccard:
-                duplicates[candidate] = post_ids[position]
+            if _jaccard(own, shingles[candidate]) >= jaccard:
+                duplicates[position] = post_ids[candidate]
+                break
+        for key in keys:
+            index.setdefault(key, []).append(position)
 
     result["duplicate_of"] = duplicates
     return result

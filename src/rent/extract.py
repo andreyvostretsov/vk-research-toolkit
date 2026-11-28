@@ -22,6 +22,11 @@ DAILY_MIN = 500.0
 MARKER_DISTANCE = 12
 # Насколько близко должен стоять маркер «это не цена квартиры».
 SIDE_AMOUNT_DISTANCE = 20
+# «Цена», «аренда», «сдам» рядом с числом — сильнее любого маркера периода.
+INTENT_DISTANCE = 12
+INTENT_RE = re.compile(
+    r"цен\w*|стоимост\w*|аренд\w*|сдам\w*|сдает\w*|сдать\w*|сдаем\w*"
+)
 
 PHONE_RE = re.compile(
     r"(?:\+7|[78])[\s\-()]*\d{3}[\s\-()]*\d{3}[\s\-()]*\d{2}[\s\-()]*\d{2}"
@@ -29,25 +34,26 @@ PHONE_RE = re.compile(
 
 AREA_RE = re.compile(
     r"(\d+(?:[.,]\d+)?)\s*"
-    r"(?:кв[.\s]*[/]?\s*метр\w*|квадрат\w*|кв[.\s]*[/]?\s*м\b|м\s*[²2^])"
+    r"(?:кв[.\s]*[/]?\s*метр\w*|квадрат\w*|кв[.\s]*[/]?\s*м\b|м\s*[²2^]|м\b)"
 )
 
 ROOMS_NUMERIC_RES = (
     re.compile(r"(?<!\d)(\d)\s*-\s*к(?:омн\w*)?\b"),
-    re.compile(r"(?<!\d)(\d)\s*комнатн\w*"),
+    re.compile(r"(?<!\d)(\d)\s*-?\s*х?\s*комнатн\w*"),
     re.compile(r"(?<!\d)(\d)\s*комн\.?\b"),
     re.compile(r"(?<!\d)(\d)\s*к\s*квартир\w*"),
 )
 
 ROOMS_WORD_RES = (
     (re.compile(r"гостинк\w*|квартир\w*-\s*студи\w*|студи\w*"), 0),
-    (re.compile(r"однушк\w*"), 1),
-    (re.compile(r"двушк\w*"), 2),
-    (re.compile(r"трешк\w*"), 3),
-    (re.compile(r"четырешк\w*"), 4),
+    (re.compile(r"однушк\w*|однокомнатн\w*"), 1),
+    (re.compile(r"двушк\w*|двухкомнатн\w*"), 2),
+    (re.compile(r"трешк\w*|трехкомнатн\w*"), 3),
+    (re.compile(r"четырешк\w*|четырехкомнатн\w*"), 4),
     (re.compile(r"пятикомнатн\w*|пятерк\w*"), 5),
 )
 ROOM_SEGMENT_RE = re.compile(r"\bкомнат(?:а|у|ы|ой|ку|ке|ки)\b")
+KITCHEN_BEFORE_RE = re.compile(r"кухн\w*[\s\-–—]*$")
 
 NUMBER_RE = re.compile(r"\d+(?:[.,]\d+)?(?:[ \u00a0]\d{3})*")
 
@@ -77,8 +83,12 @@ OWNER_RE = re.compile(
 )
 AGENT_RE = re.compile(r"агентств\w*|риелтор\w*|риэлтор\w*|комисси\w*|комиссия")
 COMMERCIAL_RE = re.compile(
-    r"офис\w*|магазин\w*|склад\w*|гараж\w*|коммерческ\w*|нежил\w*"
-    r"|торгов\w* площадь|салон\w*|парикмахерск\w*|кафе\b|помещени\w*"
+    # Коммерция — это предложение нежилого, а не «рядом магазины и садик».
+    r"(?:сдам|сдаю|сдается|сдаётся|сдать|аренда|сниму|ищу)\s+"
+    r"(?:срочно\s+|недорого\s+)?"
+    r"(?:офис\w*|помещени\w*|склад\w*|гараж\w*|магазин\w*|салон\w*|кафе|торгов\w*)"
+    r"|коммерческ\w*|нежил\w*|торгов\w* площадь|производственн\w* помещени\w*"
+    r"|помещение под"
 )
 SALE_RE = re.compile(r"продам\b|продаю\b|продажа|продается|продаётся|продаете|купить")
 DEMAND_RE = re.compile(r"сниму\b|снимем\b|снимаю\b|снять\b|ищу\b|подберу\b|нужна квартира")
@@ -114,6 +124,7 @@ class _Candidate:
     mark: str | None
     distance: int
     side: bool = False
+    intent: int = INTENT_DISTANCE + 1
 
 
 def _normalize(text: str) -> str:
@@ -144,24 +155,33 @@ def _find_area(low: str, area_min: float, area_max: float) -> tuple[float | None
             value = _number(match.group(1))
         except ValueError:
             continue
+        # «Кухня-9м» — это площадь кухни, а не квартиры. Но «мебель на кухне, 18 кв.м» — площадь.
+        prefix = low[max(0, match.start() - 12) : match.start()]
+        if KITCHEN_BEFORE_RE.search(prefix):
+            continue
         if area is None and area_min <= value <= area_max:
             area = value
     return area, spans
 
 
 def _find_rooms(low: str) -> tuple[int | None, tuple[int, int] | None]:
+    """Комнатность по самому раннему упоминанию: тип жилья в начале объявления важнее."""
+    candidates: list[tuple[int, int, int]] = []
     for pattern in ROOMS_NUMERIC_RES:
         match = pattern.search(low)
         if match:
-            return int(match.group(1)), (match.start(), match.end())
+            candidates.append((match.start(), int(match.group(1)), match.end()))
     for pattern, value in ROOMS_WORD_RES:
         match = pattern.search(low)
         if match:
-            return value, (match.start(), match.end())
+            candidates.append((match.start(), value, match.end()))
     match = ROOM_SEGMENT_RE.search(low)
     if match:
-        return -1, (match.start(), match.end())
-    return None, None
+        candidates.append((match.start(), -1, match.end()))
+    if not candidates:
+        return None, None
+    start, value, end = min(candidates)
+    return value, (start, end)
 
 
 def _overlaps(span: tuple[int, int], spans: list[tuple[int, int]]) -> bool:
@@ -191,6 +211,23 @@ def _nearest_mark(
     return best
 
 
+def _nearest_span_distance(
+    start: int, end: int, spans: list[tuple[int, int]]
+) -> int:
+    best = INTENT_DISTANCE + 1
+    for span_start, span_end in spans:
+        if start < span_end and span_start < end:
+            distance = 0
+        else:
+            distance = min(abs(start - span_end), abs(span_start - end))
+        best = min(best, distance)
+    return best
+
+
+def _intent_spans(low: str) -> list[tuple[int, int]]:
+    return [(match.start(), match.end()) for match in INTENT_RE.finditer(low)]
+
+
 def _is_side_amount(low: str, start: int, end: int) -> bool:
     prefix = low[max(0, start - SIDE_AMOUNT_DISTANCE) : start]
     if SIDE_AMOUNT_RE.search(prefix):
@@ -203,6 +240,7 @@ def _price_candidates(
     low: str, excluded: list[tuple[int, int]], markers: list[tuple[int, int, str]]
 ) -> list[_Candidate]:
     candidates: list[_Candidate] = []
+    intents = _intent_spans(low)
     for match in NUMBER_RE.finditer(low):
         spot = (match.start(), match.end())
         if _overlaps(spot, excluded):
@@ -232,6 +270,7 @@ def _price_candidates(
                 mark=mark if distance <= MARKER_DISTANCE else None,
                 distance=distance,
                 side=_is_side_amount(low, match.start(), match.end()),
+                intent=_nearest_span_distance(match.start(), match.end(), intents),
             )
         )
     return candidates
@@ -281,7 +320,27 @@ def parse_ad(
     price_inferred = False
     price_raw = ""
 
-    if monthly:
+    # Сумма рядом с «цена», «аренда», «сдам» важнее маркера периода: в объявлении
+    # бывает «Цена: 19000 … скидка 7000р за 11й месяц».
+    strong = [
+        c
+        for c in candidates
+        if not c.side and c.intent <= INTENT_DISTANCE and monthly_min <= c.value <= monthly_max
+    ]
+
+    if strong:
+        chosen = min(strong, key=lambda item: (item.mark != "monthly", item.intent, item.start))
+        price_raw = chosen.raw
+        if chosen.mark == "daily":
+            price_daily_rub = chosen.value
+            price_kind = "daily"
+        else:
+            price_rub = chosen.value
+            price_kind = "monthly"
+            price_inferred = chosen.mark != "monthly"
+            if daily:
+                price_daily_rub = _best(daily).value
+    elif monthly:
         chosen = _best(monthly)
         price_rub = chosen.value
         price_raw = chosen.raw
@@ -308,7 +367,7 @@ def parse_ad(
     segment = "unknown"
     if rooms == -1:
         segment = "room"
-    elif rooms is not None:
+    elif rooms is not None or re.search(r"квартир\w*", low):
         segment = "apartment"
 
     has_price = price_rub is not None or price_daily_rub is not None

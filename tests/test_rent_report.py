@@ -67,6 +67,14 @@ def test_writes_unknown_streets(tmp_path):
     assert list(rows["street"]) == ["копылова"]
 
 
+def test_writes_unknown_streets_when_text_is_missing(tmp_path):
+    df = sample()
+    df["district"] = None
+    df["text"] = None
+    write_tables(df, tmp_path, {"posts_total": 1})
+    assert (tmp_path / "unknown_streets.csv").exists()
+
+
 def test_readme_mentions_asking_prices(tmp_path):
     path = write_readme(tmp_path, {"posts_total": 1}, None)
     text = path.read_text(encoding="utf-8")
