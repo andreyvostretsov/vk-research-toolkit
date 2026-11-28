@@ -11,6 +11,7 @@
 from __future__ import annotations
 
 import argparse
+import re
 import sys
 import urllib.request
 from datetime import date
@@ -27,8 +28,12 @@ USER_AGENT = "Mozilla/5.0 (research; rent-project)"
 
 CBR_PAGE = "https://www.cbr.ru/hd_base/KeyRate/"
 CBR_RATES = "https://www.cbr.ru/vfs/statistics/BankSector/Mortgage/02_08_Rates_housing.xlsx"
+ROSSTAT_PRICE_PAGE = "https://rosstat.gov.ru/statistics/price"
+ROSSTAT_CONSTRUCTION_PAGE = "https://rosstat.gov.ru/folder/14458"
 ROSSTAT_CPI = "https://rosstat.gov.ru/storage/mediabank/ipc_RF_fo_sub_10-2026.xlsx"
 ROSSTAT_HOUSING = "https://rosstat.gov.ru/storage/mediabank/Vvod_jil_dom_RF_2025.xls"
+CPI_LINK_RE = re.compile(r"/storage/mediabank/(ipc_RF_fo_sub_(\d{2})-(\d{4})\.xlsx)")
+HOUSING_LINK_RE = re.compile(r"/storage/mediabank/(Vvod_jil_dom_RF_(\d{4})\.xls)")
 
 KEY_PAGE_QUERY = "?UniDbQuery.Posted=True&UniDbQuery.From=01.09.2021&UniDbQuery.To=31.12.2026"
 
@@ -45,6 +50,26 @@ def download(url: str, path: Path) -> Path:
     return path
 
 
+def latest_file(page_url: str, pattern: re.Pattern[str], known: str) -> str:
+    """Найти на странице Росстата самую свежую версию файла.
+
+    Имена файлов версионированы (месяц у инфляции, год у ввода жилья), поэтому
+    жёсткая ссылка протухла бы после следующей публикации. Если страница не
+    отдалась или ссылок не нашлось, остаётся известная ссылка `known`.
+    """
+    try:
+        request = urllib.request.Request(page_url, headers={"User-Agent": USER_AGENT})
+        with urllib.request.urlopen(request, timeout=90) as response:
+            html = response.read().decode("utf-8", errors="replace")
+    except Exception:
+        return known
+    matches = pattern.findall(html)
+    if not matches:
+        return known
+    name = max(matches, key=lambda hit: [int(part) for part in hit[1:]])[0]
+    return "https://rosstat.gov.ru/storage/mediabank/" + name
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", default=str(ROOT / "projects/krasnoyarsk_rent/data/rent/external"))
@@ -59,8 +84,10 @@ def main(argv: list[str] | None = None) -> int:
 
     page = download(CBR_PAGE + KEY_PAGE_QUERY, raw / "keyrate.html")
     rates = download(CBR_RATES, raw / "02_08_Rates_housing.xlsx")
-    cpi_file = download(ROSSTAT_CPI, raw / "ipc_RF_fo_sub_10-2026.xlsx")
-    housing = download(ROSSTAT_HOUSING, raw / "Vvod_jil_dom_RF_2025.xls")
+    cpi_url = latest_file(ROSSTAT_PRICE_PAGE, CPI_LINK_RE, ROSSTAT_CPI)
+    housing_url = latest_file(ROSSTAT_CONSTRUCTION_PAGE, HOUSING_LINK_RE, ROSSTAT_HOUSING)
+    cpi_file = download(cpi_url, raw / cpi_url.rsplit("/", 1)[-1])
+    housing = download(housing_url, raw / housing_url.rsplit("/", 1)[-1])
 
     key_monthly = external.monthly_from_daily(
         external.parse_key_rate_html(page.read_text(encoding="utf-8", errors="replace"))
@@ -80,7 +107,9 @@ def main(argv: list[str] | None = None) -> int:
     area = external.parse_housing_annual(pd.read_excel(housing, sheet_name="1", header=None))
     area.to_csv(out / external.HOUSING, index=False, encoding="utf-8")
 
-    (out / external.SOURCES).write_text(_sources(key_monthly, rate, cpi, area), encoding="utf-8")
+    (out / external.SOURCES).write_text(
+        _sources(key_monthly, rate, cpi, area, cpi_url, housing_url), encoding="utf-8"
+    )
     print(f"готово: {out}")
     print(f"  ключевая ставка: {len(key_monthly)} мес.")
     print(f"  ставка по ипотеке: {len(rate)} мес.")
@@ -90,7 +119,12 @@ def main(argv: list[str] | None = None) -> int:
 
 
 def _sources(
-    key: pd.DataFrame, rate: pd.DataFrame, cpi: pd.DataFrame, area: pd.DataFrame
+    key: pd.DataFrame,
+    rate: pd.DataFrame,
+    cpi: pd.DataFrame,
+    area: pd.DataFrame,
+    cpi_url: str,
+    housing_url: str,
 ) -> str:
     return "\n".join(
         [
@@ -102,8 +136,8 @@ def _sources(
             "| --- | --- | --- | --- | --- |",
             f"| `{external.KEY_RATE}` | ключевая ставка Банка России, средняя за месяц | % годовых | {key['month'].iloc[0]}…{key['month'].iloc[-1]} | {CBR_PAGE} |",
             f"| `{external.MORTGAGE_RATE}` | средневзвешенная ставка по ипотеке, Красноярский край | % годовых | {rate['month'].iloc[0]}…{rate['month'].iloc[-1]} | {CBR_RATES}, лист «ставка в рублях» |",
-            f"| `{external.CPI}` | ИПЦ на товары и услуги, Красноярский край, к предыдущему месяцу | % | {cpi['month'].iloc[0]}…{cpi['month'].iloc[-1]} | {ROSSTAT_CPI} |",
-            f"| `{external.HOUSING}` | введено жилья, Красноярский край | млн кв. м | {area['year'].iloc[0]}…{area['year'].iloc[-1]} | {ROSSTAT_HOUSING}, лист «1» |",
+            f"| `{external.CPI}` | ИПЦ на товары и услуги, Красноярский край, к предыдущему месяцу | % | {cpi['month'].iloc[0]}…{cpi['month'].iloc[-1]} | {cpi_url} |",
+            f"| `{external.HOUSING}` | введено жилья, Красноярский край | млн кв. м | {area['year'].iloc[0]}…{area['year'].iloc[-1]} | {housing_url}, лист «1» |",
             "",
             "## Как считано",
             "",
