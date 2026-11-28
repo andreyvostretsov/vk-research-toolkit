@@ -1,0 +1,240 @@
+"""Отчёт: таблицы, графики и README в каталог вывода."""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+from typing import Any, Sequence
+
+import matplotlib
+
+matplotlib.use("Agg")
+
+import matplotlib.pyplot as plt  # noqa: E402
+import pandas as pd  # noqa: E402
+
+from .aggregate import (  # noqa: E402
+    MIN_DISTRICT_ADS,
+    composition_table,
+    district_table,
+    index_table,
+    monthly_table,
+    rooms_table,
+    seasonality_table,
+)
+from .clean import clean_ads  # noqa: E402
+
+VALIDATION_MONTHS = tuple(f"{year}-{month:02d}" for year in (2025, 2026) for month in range(1, 13))
+VALIDATION_COLUMNS = ["group_screen", "scope", "month", "n", "median"]
+
+
+def _write_csv(frame: pd.DataFrame, path: Path) -> Path:
+    frame.to_csv(path, index=False, encoding="utf-8")
+    return path
+
+
+def _daily_subset(ads: pd.DataFrame) -> pd.DataFrame:
+    if ads.empty:
+        return ads
+    daily = ads["is_daily"] if "is_daily" in ads.columns else pd.Series([False] * len(ads))
+    kind = ads["price_kind"] if "price_kind" in ads.columns else pd.Series(["unknown"] * len(ads))
+    per_day = ads["price_daily_rub"] if "price_daily_rub" in ads.columns else pd.Series([None] * len(ads))
+    return ads[daily.fillna(False).astype(bool) | (kind == "daily") | per_day.notna()]
+
+
+def _rooms_subset(ads: pd.DataFrame) -> pd.DataFrame:
+    if ads.empty or "segment" not in ads.columns:
+        return ads.iloc[0:0]
+    return ads[ads["segment"] == "room"]
+
+
+def _validation_table(ads: pd.DataFrame, optional_groups: Sequence[str]) -> pd.DataFrame:
+    if ads.empty or "group_screen" not in ads.columns:
+        return pd.DataFrame(columns=VALIDATION_COLUMNS)
+    months = set(VALIDATION_MONTHS)
+    frame = ads.copy()
+    if "month" not in frame.columns:
+        frame["month"] = pd.to_datetime(frame["date"], errors="coerce").dt.strftime("%Y-%m")
+    frame = frame[frame["month"].isin(months)]
+    frame = frame[pd.to_numeric(frame["price_rub"], errors="coerce").notna()]
+    if frame.empty:
+        return pd.DataFrame(columns=VALIDATION_COLUMNS)
+    optional = set(optional_groups)
+    frame = frame.assign(
+        scope=frame["group_screen"].map(lambda name: "optional" if name in optional else "main")
+    )
+    rows = []
+    for (group, scope, month), part in frame.groupby(["group_screen", "scope", "month"], sort=True):
+        prices = pd.to_numeric(part["price_rub"], errors="coerce").dropna()
+        if not len(prices):
+            continue
+        rows.append(
+            {
+                "group_screen": group,
+                "scope": scope,
+                "month": month,
+                "n": int(len(part)),
+                "median": float(prices.median()),
+            }
+        )
+    return pd.DataFrame(rows, columns=VALIDATION_COLUMNS)
+
+
+def write_tables(
+    ads: pd.DataFrame,
+    out_dir: Path | str,
+    quality: dict,
+    *,
+    optional_groups: Sequence[str] = (),
+    min_ads_per_month: int = 30,
+) -> dict[str, Path]:
+    """Выгрузить таблицы объявлений и агрегаты в `out_dir`."""
+    target = Path(out_dir)
+    target.mkdir(parents=True, exist_ok=True)
+
+    paths: dict[str, Path] = {}
+    paths["ads"] = _write_csv(ads, target / "ads.csv")
+    main = clean_ads(ads)
+    paths["ads_clean"] = _write_csv(main, target / "ads_clean.csv")
+
+    paths["rent_monthly"] = _write_csv(
+        monthly_table(main, min_n=min_ads_per_month), target / "rent_monthly.csv"
+    )
+
+    districts = pd.concat(
+        [
+            district_table(main, period="month", min_n=MIN_DISTRICT_ADS),
+            district_table(main, period="year", min_n=MIN_DISTRICT_ADS),
+        ],
+        ignore_index=True,
+    )
+    paths["rent_by_district"] = _write_csv(districts, target / "rent_by_district.csv")
+    paths["rent_by_rooms"] = _write_csv(rooms_table(main), target / "rent_by_rooms.csv")
+    paths["rent_rooms_segment"] = _write_csv(
+        monthly_table(_rooms_subset(ads), min_n=min_ads_per_month), target / "rent_rooms_segment.csv"
+    )
+    paths["rent_daily"] = _write_csv(
+        monthly_table(_daily_subset(ads), min_n=min_ads_per_month), target / "rent_daily.csv"
+    )
+    paths["rent_seasonality"] = _write_csv(seasonality_table(main), target / "rent_seasonality.csv")
+    paths["rent_composition"] = _write_csv(composition_table(ads), target / "rent_composition.csv")
+    paths["rent_index"] = _write_csv(index_table(main), target / "rent_index.csv")
+    paths["rent_validation"] = _write_csv(
+        _validation_table(ads, optional_groups), target / "rent_validation.csv"
+    )
+
+    quality_path = target / "quality.json"
+    quality_path.write_text(
+        json.dumps(quality, ensure_ascii=False, indent=2), encoding="utf-8"
+    )
+    paths["quality"] = quality_path
+    return paths
+
+
+def _save(fig: plt.Figure, path: Path) -> Path:
+    fig.tight_layout()
+    fig.savefig(path, dpi=130)
+    plt.close(fig)
+    return path
+
+
+def write_plots(ads: pd.DataFrame, out_dir: Path | str) -> list[Path]:
+    """Четыре PNG: динамика, районы, сезонность, состав предложения."""
+    target = Path(out_dir)
+    target.mkdir(parents=True, exist_ok=True)
+    main = clean_ads(ads)
+    files: list[Path] = []
+
+    monthly = monthly_table(main)
+    fig, ax = plt.subplots(figsize=(10, 4.5))
+    if not monthly.empty:
+        ax.plot(monthly["month"], monthly["median"], marker="o", label="медиана")
+        ax.plot(monthly["month"], monthly["median_ex_inferred"], marker="s", linestyle="--",
+                label="без выведенной цены")
+        ax.legend()
+    ax.set_title("Медианная месячная ставка аренды, Красноярск")
+    ax.set_ylabel("руб./мес.")
+    ax.tick_params(axis="x", rotation=90, labelsize=6)
+    ax.grid(alpha=0.3)
+    files.append(_save(fig, target / "rent_monthly.png"))
+
+    districts = district_table(main, period="month")
+    fig, ax = plt.subplots(figsize=(10, 4.5))
+    if not districts.empty:
+        for district, part in districts.groupby("district", sort=True):
+            ax.plot(part["period"], part["median"], marker=".", label=district)
+        ax.legend(fontsize=7, ncol=2)
+    ax.set_title("Медианная ставка по районам")
+    ax.set_ylabel("руб./мес.")
+    ax.tick_params(axis="x", rotation=90, labelsize=6)
+    ax.grid(alpha=0.3)
+    files.append(_save(fig, target / "rent_districts.png"))
+
+    season = seasonality_table(main)
+    fig, ax = plt.subplots(figsize=(8, 4))
+    if not season.empty:
+        ax.bar(season["month_of_year"], season["median_deviation"] * 100, color="#4c72b0")
+        ax.axhline(0, color="black", linewidth=0.8)
+    ax.set_title("Сезонность: отклонение от годового уровня")
+    ax.set_xlabel("месяц года")
+    ax.set_ylabel("отклонение, %")
+    ax.set_xticks(range(1, 13))
+    ax.grid(alpha=0.3)
+    files.append(_save(fig, target / "rent_seasonality.png"))
+
+    composition = composition_table(ads)
+    fig, ax = plt.subplots(figsize=(10, 4.5))
+    if not composition.empty:
+        ax.plot(composition["month"], composition["share_studio"], marker="o", label="студии")
+        ax.plot(composition["month"], composition["share_daily"], marker="o", label="посуточно")
+        ax.plot(composition["month"], composition["share_owner"], marker="o", label="собственники")
+        ax.plot(composition["month"], composition["share_agent"], marker="o", label="агентства")
+        ax.legend(fontsize=8)
+    ax.set_title("Структура предложения")
+    ax.set_ylabel("доля объявлений")
+    ax.tick_params(axis="x", rotation=90, labelsize=6)
+    ax.grid(alpha=0.3)
+    files.append(_save(fig, target / "rent_composition.png"))
+    return files
+
+
+def write_readme(out_dir: Path | str, quality: dict, config: Any = None) -> Path:
+    """Короткое описание: что посчитано, на каких данных и с какими оговорками."""
+    target = Path(out_dir)
+    target.mkdir(parents=True, exist_ok=True)
+    posts = quality.get("posts_total", 0)
+    ads = quality.get("ads_total", 0)
+    period = ""
+    if config is not None:
+        period = f"{config.period.start.isoformat()}…{config.period.end.isoformat()}"
+    lines = [
+        "# Аренда Красноярска по объявлениям VK",
+        "",
+        f"Постов собрано: {posts}. Объявлений жилой аренды: {ads}.",
+    ]
+    if period:
+        lines.append(f"Период: {period}.")
+    lines += [
+        "",
+        "## Что здесь есть",
+        "",
+        "- `ads.csv` — все разобранные объявления, дубли помечены `duplicate_of`.",
+        "- `ads_clean.csv` — основная выборка: квартиры, длительный срок, Красноярск, без дублей.",
+        "- `rent_monthly.csv` — медиана, среднее, квартили и цена за м² по месяцам.",
+        "- `rent_by_district.csv` — районы и годы; `rent_by_rooms.csv` — комнатность.",
+        "- `rent_rooms_segment.csv`, `rent_daily.csv` — комнаты и посуточная аренда отдельно.",
+        "- `rent_seasonality.csv`, `rent_composition.csv`, `rent_index.csv` — сезонность, состав, фиксированная корзина.",
+        "- `rent_validation.csv` — сверка 2025–2026 по группам, включая дополнительную.",
+        "- `quality.json` — знаменатели и покрытие разбора.",
+        "",
+        "## Оговорки",
+        "",
+        "Это запрашиваемые ставки из объявлений, а не сделочные цены: торг и реальные сделки",
+        "по объявлениям не видны. Удалённые объявления в историю не попадают, поэтому выборка",
+        "смещена в сторону выживших постов. Группы пересекаются, дубли помечены и исключены из",
+        "медиан. Реклама и перепосты агентств могли попасть в выборку.",
+        "",
+    ]
+    path = target / "README.md"
+    path.write_text("\n".join(lines), encoding="utf-8")
+    return path
