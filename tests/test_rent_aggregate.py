@@ -1,0 +1,86 @@
+import pandas as pd
+
+from src.rent.aggregate import (
+    composition_table,
+    district_table,
+    index_table,
+    monthly_table,
+    quality_report,
+    rooms_table,
+    seasonality_table,
+)
+
+
+def frame():
+    rows = []
+    for month, prices, district in [
+        ("2024-01", [30000, 32000, 34000], "Центральный"),
+        ("2024-01", [20000, 21000], "Советский"),
+        ("2024-07", [40000, 42000, 44000], "Центральный"),
+    ]:
+        for i, price in enumerate(prices):
+            rows.append(
+                {
+                    "post_id": f"{month}-{district}-{i}",
+                    "date": f"{month}-01",
+                    "month": month,
+                    "district": district,
+                    "rooms": 1,
+                    "area_m2": 40.0,
+                    "price_rub": price,
+                    "price_kind": "monthly",
+                    "price_inferred": False,
+                    "segment": "apartment",
+                    "in_city": True,
+                    "duplicate_of": None,
+                    "is_daily": False,
+                    "utilities_included": i == 0,
+                    "owner_claim": i == 1,
+                    "agent_claim": i == 2,
+                }
+            )
+    return pd.DataFrame(rows)
+
+
+def test_monthly_medians():
+    table = monthly_table(frame())
+    assert table.loc[0, "n"] == 5
+    assert table.loc[0, "median"] == 30000
+    assert table.loc[0, "median_per_m2"] == 750
+    assert bool(table.loc[0, "below_threshold"])
+
+
+def test_district_threshold():
+    table = district_table(frame(), min_n=3)
+    assert set(table["district"]) == {"Центральный"}
+
+
+def test_seasonality_deviation():
+    table = seasonality_table(frame())
+    july = table.set_index("month_of_year").loc[7]
+    assert july["median_deviation"] > 0
+
+
+def test_composition_shares():
+    table = composition_table(frame())
+    assert table.loc[0, "n"] == 5
+    assert abs(table.loc[0, "share_owner"] - 0.4) < 1e-9
+
+
+def test_index_basket():
+    table = index_table(frame())
+    assert table.loc[0, "n"] == 5
+
+
+def test_quality_keys():
+    report = quality_report(frame(), posts_total=100)
+    for key in (
+        "posts_total",
+        "ads_total",
+        "ads_clean",
+        "duplicate_share",
+        "price_inferred_share",
+        "district_coverage",
+        "in_city_null_share",
+    ):
+        assert key in report
