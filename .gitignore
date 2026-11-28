@@ -38,6 +38,10 @@ projects/*/data/output/*
 !projects/*/data/output/.gitkeep
 projects/*/reports/*.csv
 
+# Rent market artifacts (collected posts and computed tables)
+projects/*/data/rent/raw/
+projects/*/data/rent/out/
+
 # Notebooks
 .ipynb_checkpoints/
 

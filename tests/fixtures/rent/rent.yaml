@@ -1,0 +1,7 @@
+name: rent_fixture
+timezone: Asia/Krasnoyarsk
+period: {start: 2021-11-01, end: 2026-10-31}
+groups: [besposrednika_krsk, arendav24]
+optional_groups: [arenda_in_krasnoyarsk]
+paths: {raw: data/rent/raw, out: data/rent/out, streets: data/rent/streets.csv, microdistricts: data/rent/microdistricts.csv}
+validation: {monthly_price_min: 3000, monthly_price_max: 500000, area_min: 8, area_max: 300, min_ads_per_month: 30}
