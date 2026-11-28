@@ -1,8 +1,66 @@
 import json
+import subprocess
+import sys
+from pathlib import Path
 
 import pandas as pd
+import pytest
+from matplotlib.figure import Figure
 
-from src.rent.report import write_plots, write_readme, write_tables
+from src.rent.clean import clean_ads
+from src.rent.config import ConfigError
+from src.rent.report import (
+    composition_figure,
+    districts_figure,
+    load_ads,
+    monthly_figure,
+    seasonality_figure,
+    write_plots,
+    write_readme,
+    write_tables,
+)
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def test_load_ads_points_to_build_command(tmp_path):
+    with pytest.raises(ConfigError) as exc:
+        load_ads(tmp_path)
+    assert "rent build" in str(exc.value)
+
+
+def test_report_does_not_force_agg_inside_ipython():
+    script = (
+        "import sys, types\n"
+        "sys.modules['IPython'] = types.ModuleType('IPython')\n"
+        "import matplotlib; calls = []\n"
+        "matplotlib.use = lambda *a, **k: calls.append(a)\n"
+        "import src.rent.report\n"
+        "assert not calls, calls\n"
+    )
+    result = subprocess.run(
+        [sys.executable, "-c", script], cwd=ROOT, capture_output=True, text=True
+    )
+    assert result.returncode == 0, result.stderr
+
+
+def many(n=25):
+    """Достаточно объявлений, чтобы район и месяц прошли порог в 20 штук."""
+    frame = pd.concat([sample()] * n, ignore_index=True)
+    frame["post_id"] = range(1, n + 1)
+    frame["text"] = [f"Сдам 1-к квартиру номер {i}" for i in range(1, n + 1)]
+    frame["price_rub"] = [30000.0 + i * 100 for i in range(1, n + 1)]
+    return frame
+
+
+def test_figures_return_figures_with_data():
+    main = clean_ads(many())
+    monthly = monthly_figure(main)
+    assert isinstance(monthly, Figure)
+    assert monthly.axes[0].get_title()
+    assert districts_figure(main).axes[0].get_lines()
+    assert len(seasonality_figure(main).axes[0].patches) == 1
+    assert composition_figure(many()).axes[0].get_lines()
 
 
 def sample():

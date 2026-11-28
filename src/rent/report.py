@@ -4,13 +4,16 @@ from __future__ import annotations
 
 import json
 import re
+import sys
 from collections import Counter
 from pathlib import Path
 from typing import Any, Sequence
 
 import matplotlib
 
-matplotlib.use("Agg")
+# В ноутбуке Agg отключил бы inline-графики; в консоли файлы надо рисовать без окна.
+if "IPython" not in sys.modules:
+    matplotlib.use("Agg")
 
 import matplotlib.pyplot as plt  # noqa: E402
 import pandas as pd  # noqa: E402
@@ -25,6 +28,9 @@ from .aggregate import (  # noqa: E402
     seasonality_table,
 )
 from .clean import clean_ads  # noqa: E402
+from .config import ConfigError  # noqa: E402
+
+ADS_FILE = "ads.csv"
 
 VALIDATION_MONTHS = tuple(f"{year}-{month:02d}" for year in (2025, 2026) for month in range(1, 13))
 VALIDATION_COLUMNS = ["group_screen", "scope", "month", "n", "median"]
@@ -182,14 +188,9 @@ def _save(fig: plt.Figure, path: Path) -> Path:
     return path
 
 
-def write_plots(ads: pd.DataFrame, out_dir: Path | str) -> list[Path]:
-    """Четыре PNG: динамика, районы, сезонность, состав предложения."""
-    target = Path(out_dir)
-    target.mkdir(parents=True, exist_ok=True)
-    main = clean_ads(ads)
-    files: list[Path] = []
-
-    monthly = monthly_table(main)
+def monthly_figure(ads: pd.DataFrame) -> plt.Figure:
+    """График медианной ставки по месяцам."""
+    monthly = monthly_table(ads)
     fig, ax = plt.subplots(figsize=(10, 4.5))
     if not monthly.empty:
         ax.plot(monthly["month"], monthly["median"], marker="o", label="медиана")
@@ -200,9 +201,12 @@ def write_plots(ads: pd.DataFrame, out_dir: Path | str) -> list[Path]:
     ax.set_ylabel("руб./мес.")
     ax.tick_params(axis="x", rotation=90, labelsize=6)
     ax.grid(alpha=0.3)
-    files.append(_save(fig, target / "rent_monthly.png"))
+    return fig
 
-    districts = district_table(main, period="month")
+
+def districts_figure(ads: pd.DataFrame) -> plt.Figure:
+    """График медианной ставки по районам."""
+    districts = district_table(ads, period="month")
     fig, ax = plt.subplots(figsize=(10, 4.5))
     if not districts.empty:
         for district, part in districts.groupby("district", sort=True):
@@ -212,9 +216,12 @@ def write_plots(ads: pd.DataFrame, out_dir: Path | str) -> list[Path]:
     ax.set_ylabel("руб./мес.")
     ax.tick_params(axis="x", rotation=90, labelsize=6)
     ax.grid(alpha=0.3)
-    files.append(_save(fig, target / "rent_districts.png"))
+    return fig
 
-    season = seasonality_table(main)
+
+def seasonality_figure(ads: pd.DataFrame) -> plt.Figure:
+    """Столбики отклонения месяца от годового уровня."""
+    season = seasonality_table(ads)
     fig, ax = plt.subplots(figsize=(8, 4))
     if not season.empty:
         ax.bar(season["month_of_year"], season["median_deviation"] * 100, color="#4c72b0")
@@ -224,8 +231,11 @@ def write_plots(ads: pd.DataFrame, out_dir: Path | str) -> list[Path]:
     ax.set_ylabel("отклонение, %")
     ax.set_xticks(range(1, 13))
     ax.grid(alpha=0.3)
-    files.append(_save(fig, target / "rent_seasonality.png"))
+    return fig
 
+
+def composition_figure(ads: pd.DataFrame) -> plt.Figure:
+    """Доли студий, посуточных, собственников и агентств по месяцам."""
     composition = composition_table(ads)
     fig, ax = plt.subplots(figsize=(10, 4.5))
     if not composition.empty:
@@ -238,8 +248,28 @@ def write_plots(ads: pd.DataFrame, out_dir: Path | str) -> list[Path]:
     ax.set_ylabel("доля объявлений")
     ax.tick_params(axis="x", rotation=90, labelsize=6)
     ax.grid(alpha=0.3)
-    files.append(_save(fig, target / "rent_composition.png"))
-    return files
+    return fig
+
+
+def write_plots(ads: pd.DataFrame, out_dir: Path | str) -> list[Path]:
+    """Четыре PNG: динамика, районы, сезонность, состав предложения."""
+    target = Path(out_dir)
+    target.mkdir(parents=True, exist_ok=True)
+    main = clean_ads(ads)
+    return [
+        _save(monthly_figure(main), target / "rent_monthly.png"),
+        _save(districts_figure(main), target / "rent_districts.png"),
+        _save(seasonality_figure(main), target / "rent_seasonality.png"),
+        _save(composition_figure(ads), target / "rent_composition.png"),
+    ]
+
+
+def load_ads(out_dir: Path | str) -> pd.DataFrame:
+    """Прочитать `ads.csv` из каталога вывода, подсказав команду сборки таблицы."""
+    path = Path(out_dir) / ADS_FILE
+    if not path.is_file():
+        raise ConfigError(f"Нет таблицы объявлений: {path}. Сначала запустите `rent build`.")
+    return pd.read_csv(path, low_memory=False)
 
 
 def write_readme(out_dir: Path | str, quality: dict, config: Any = None) -> Path:
