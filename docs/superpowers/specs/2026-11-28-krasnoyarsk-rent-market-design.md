@@ -89,7 +89,9 @@ src/rent/
 |---|---|---|
 | `post_id` | int | id поста |
 | `group_id` | int | id группы |
+| `group_screen` | str | короткое имя группы |
 | `date` | ISO datetime | локальное время публикации |
+| `month` | str | `YYYY-MM`, вычисляется из даты |
 | `url` | str | ссылка на пост |
 | `text` | str | исходный текст (обрезан до 2 000 символов) |
 | `price_rub` | float \| null | цена, приведённая к рублям за месяц |
