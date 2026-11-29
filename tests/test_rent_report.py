@@ -48,6 +48,20 @@ def test_report_does_not_force_agg_inside_ipython():
     assert result.returncode == 0, result.stderr
 
 
+def test_report_imports_without_jinja2():
+    """jinja2 нужен только для Styler, а не для выгрузки таблиц и графиков."""
+    script = (
+        "import sys\n"
+        "sys.modules['jinja2'] = None\n"
+        "import src.rent.report\n"
+        "print('ok')\n"
+    )
+    result = subprocess.run(
+        [sys.executable, "-c", script], cwd=ROOT, capture_output=True, text=True
+    )
+    assert result.returncode == 0, result.stderr
+
+
 def many(n=25):
     """Достаточно объявлений, чтобы район и месяц прошли порог в 20 штук."""
     frame = pd.concat([sample()] * n, ignore_index=True)

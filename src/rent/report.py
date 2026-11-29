@@ -7,7 +7,7 @@ import re
 import sys
 from collections import Counter
 from pathlib import Path
-from typing import Any, Sequence
+from typing import TYPE_CHECKING, Any, Sequence
 
 import matplotlib
 
@@ -17,7 +17,9 @@ if "IPython" not in sys.modules:
 
 import matplotlib.pyplot as plt  # noqa: E402
 import pandas as pd  # noqa: E402
-from pandas.io.formats.style import Styler  # noqa: E402
+
+if TYPE_CHECKING:  # Styler тянет jinja2, а он нужен только для подсветки строк
+    from pandas.io.formats.style import Styler
 
 from .aggregate import (  # noqa: E402
     MIN_DISTRICT_ADS,
@@ -380,7 +382,7 @@ def write_plots(ads: pd.DataFrame, out_dir: Path | str) -> list[Path]:
     ]
 
 
-def mark_row(frame: pd.DataFrame, label: Any) -> Styler:
+def mark_row(frame: pd.DataFrame, label: Any) -> "Styler":
     """Тот же фрейм в обёртке Styler: строка `label` выделена, остальные обычные."""
     if label not in frame.index:
         raise KeyError(f"Нет строки {label!r} в таблице")
