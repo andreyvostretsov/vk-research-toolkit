@@ -15,6 +15,7 @@ from src.rent.report import (
     drivers_figure,
     load_ads,
     monthly_figure,
+    quality_figure,
     seasonality_figure,
     write_plots,
     write_readme,
@@ -60,8 +61,41 @@ def test_figures_return_figures_with_data():
     assert isinstance(monthly, Figure)
     assert monthly.axes[0].get_title()
     assert districts_figure(main).axes[0].get_lines()
-    assert len(seasonality_figure(main).axes[0].patches) == 1
+    assert isinstance(seasonality_figure(main), Figure)
     assert composition_figure(many()).axes[0].get_lines()
+
+
+def test_seasonality_figure_draws_bars_for_full_years():
+    rows = []
+    for index in range(24):
+        period = pd.Period("2024-01", freq="M") + index
+        price = 20000 * (1.015 ** index) * (1.10 if period.month == 9 else 1.0)
+        rows.append(
+            {
+                "post_id": f"s{index}",
+                "date": f"{period}-01",
+                "month": str(period),
+                "district": "Центральный",
+                "rooms": 1,
+                "area_m2": 40.0,
+                "price_rub": price,
+                "price_kind": "monthly",
+                "price_inferred": False,
+                "segment": "apartment",
+                "in_city": True,
+                "duplicate_of": None,
+                "is_daily": False,
+            }
+        )
+    fig = seasonality_figure(pd.DataFrame(rows))
+    assert len(fig.axes[0].patches) == 12
+
+
+def test_quality_figure_draws_three_panels():
+    main = clean_ads(many())
+    fig = quality_figure(main)
+    assert len(fig.axes) == 3
+    assert fig.axes[0].get_title() and fig.axes[2].get_title()
 
 
 def test_drivers_figure_draws_three_panels():

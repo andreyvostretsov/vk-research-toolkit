@@ -55,10 +55,46 @@ def test_district_threshold():
     assert set(table["district"]) == {"Центральный"}
 
 
-def test_seasonality_deviation():
-    table = seasonality_table(frame())
-    july = table.set_index("month_of_year").loc[7]
-    assert july["median_deviation"] > 0
+def seasonal_frame(trend: float = 0.0, bump_month: int | None = None, bump: float = 0.0, months: int = 36):
+    rows = []
+    for index in range(months):
+        period = pd.Period("2023-01", freq="M") + index
+        month = str(period)
+        factor = bump if period.month == bump_month else 1.0
+        price = 20000 * (1 + trend) ** index * factor
+        for k in range(5):
+            rows.append(
+                {
+                    "post_id": f"{month}-{k}",
+                    "date": f"{month}-01",
+                    "month": month,
+                    "district": "Центральный",
+                    "rooms": 1,
+                    "area_m2": 40.0,
+                    "price_rub": price,
+                    "price_kind": "monthly",
+                    "price_inferred": False,
+                    "segment": "apartment",
+                    "in_city": True,
+                    "duplicate_of": None,
+                    "is_daily": False,
+                }
+            )
+    return pd.DataFrame(rows)
+
+
+def test_seasonality_ignores_linear_trend():
+    table = seasonality_table(seasonal_frame(trend=0.02))
+    assert table.set_index("month_of_year")["median_deviation"].abs().max() < 0.01
+
+
+def test_seasonality_finds_autumn_peak():
+    table = seasonality_table(seasonal_frame(bump_month=9, bump=1.15))
+    assert table.set_index("month_of_year")["median_deviation"].idxmax() == 9
+
+
+def test_seasonality_needs_full_year():
+    assert seasonality_table(seasonal_frame(months=6)).empty
 
 
 def test_composition_shares():

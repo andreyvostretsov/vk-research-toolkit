@@ -152,36 +152,42 @@ def rooms_table(ads: pd.DataFrame) -> pd.DataFrame:
 
 
 def seasonality_table(ads: pd.DataFrame) -> pd.DataFrame:
-    """Медианное отклонение месяца от годового уровня и число лет наблюдения."""
+    """Сезонное отклонение месяца от центрированной 12-месячной средней.
+
+    Средняя убирает и общий уровень, и тренд, поэтому в отклонении остаётся только
+    внутригодовой рисунок. Прежний способ (медиана месяца к медиане года) смешивал
+    сезонность с ростом цен внутри года.
+    """
     frame = _with_month(ads)
     if frame.empty:
         return pd.DataFrame(columns=SEASONALITY_COLUMNS)
     frame = frame.copy()
     frame["price_rub"] = pd.to_numeric(_column(frame, "price_rub"), errors="coerce")
-    frame = frame.dropna(subset=["price_rub"])
+    frame = frame.dropna(subset=["price_rub", "month"])
     if frame.empty:
         return pd.DataFrame(columns=SEASONALITY_COLUMNS)
-    frame["year"] = frame["month"].astype(str).str.slice(0, 4)
-    frame["month_of_year"] = pd.to_numeric(frame["month"].astype(str).str.slice(5, 7), errors="coerce")
-    year_median = frame.groupby("year")["price_rub"].median()
+    series = frame.groupby("month")["price_rub"].median().sort_index()
+    if len(series) < 13:
+        return pd.DataFrame(columns=SEASONALITY_COLUMNS)
+    trend = series.rolling(12, center=True, min_periods=12).mean()
+    ratio = (series / trend).replace([np.inf, -np.inf], np.nan).dropna()
+    if ratio.empty:
+        return pd.DataFrame(columns=SEASONALITY_COLUMNS)
+    labels = ratio.index.astype(str)
+    table = pd.DataFrame(
+        {
+            "month_of_year": pd.to_numeric(labels.str.slice(5, 7), errors="coerce"),
+            "year": labels.str.slice(0, 4),
+            "ratio": ratio.to_numpy(),
+        }
+    ).dropna(subset=["month_of_year"])
     rows = []
-    for month_number in range(1, 13):
-        part = frame[frame["month_of_year"] == month_number]
-        if part.empty:
-            continue
-        by_year = part.groupby("year")["price_rub"].median()
-        deviations = [
-            float(value / year_median[year] - 1)
-            for year, value in by_year.items()
-            if year in year_median and year_median[year]
-        ]
-        if not deviations:
-            continue
+    for month_number, part in table.groupby("month_of_year", sort=True):
         rows.append(
             {
-                "month_of_year": month_number,
-                "median_deviation": float(np.median(deviations)),
-                "n_years": len(deviations),
+                "month_of_year": int(month_number),
+                "median_deviation": float(part["ratio"].median()) - 1,
+                "n_years": int(part["year"].nunique()),
             }
         )
     return pd.DataFrame(rows, columns=SEASONALITY_COLUMNS)

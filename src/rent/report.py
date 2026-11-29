@@ -29,6 +29,7 @@ from .aggregate import (  # noqa: E402
 )
 from .clean import clean_ads  # noqa: E402
 from .config import ConfigError  # noqa: E402
+from .hedonic import area_curve, effect_table, rooms_premium  # noqa: E402
 
 ADS_FILE = "ads.csv"
 
@@ -248,6 +249,71 @@ def composition_figure(ads: pd.DataFrame) -> plt.Figure:
     ax.set_ylabel("доля объявлений")
     ax.tick_params(axis="x", rotation=90, labelsize=6)
     ax.grid(alpha=0.3)
+    return fig
+
+
+def quality_figure(ads: pd.DataFrame) -> plt.Figure:
+    """Три панели: надбавка за комнату, отделка, цена метра против площади."""
+    fig, axes = plt.subplots(1, 3, figsize=(15, 4.2))
+
+    ax = axes[0]
+    rooms = rooms_premium(ads)
+    if not rooms.empty:
+        labels = ["студия" if value == 0 else f"{value}-комн" for value in rooms["rooms"]]
+        effect = rooms["effect_pct"]
+        colors = ["#999999" if value < 0 else "#4c72b0" for value in effect]
+        ax.bar(range(len(rooms)), effect, color=colors, width=0.6)
+        ax.errorbar(
+            range(len(rooms)),
+            effect,
+            yerr=[effect - rooms["lo_pct"], rooms["hi_pct"] - effect],
+            fmt="none",
+            ecolor="black",
+            capsize=4,
+            linewidth=1.2,
+        )
+        ax.axhline(0, color="black", linewidth=0.8)
+        ax.set_xticks(range(len(rooms)))
+        ax.set_xticklabels(labels, fontsize=8)
+    ax.set_title("Комната при равной площади")
+    ax.set_ylabel("разница в ставке, %")
+    ax.grid(alpha=0.3, axis="y")
+
+    ax = axes[1]
+    effects = effect_table(ads, ["без мебели", "без ремонта", "евроремонт"])
+    if not effects.empty:
+        effect = effects["effect_pct"]
+        colors = ["#c44e52" if value < 0 else "#55a868" for value in effect]
+        ax.bar(range(len(effects)), effect, color=colors, width=0.55)
+        ax.errorbar(
+            range(len(effects)),
+            effect,
+            yerr=[effect - effects["lo_pct"], effects["hi_pct"] - effect],
+            fmt="none",
+            ecolor="black",
+            capsize=4,
+            linewidth=1.2,
+        )
+        ax.axhline(0, color="black", linewidth=0.8)
+        ax.set_xticks(range(len(effects)))
+        ax.set_xticklabels(list(effects["feature"]), fontsize=9)
+    ax.set_title("Отделка и мебель")
+    ax.set_ylabel("разница в ставке, %")
+    ax.grid(alpha=0.3, axis="y")
+
+    ax = axes[2]
+    curve = area_curve(ads)
+    if not curve.empty:
+        labels = [f"{int(row.area_from)}–{int(row.area_to)}" for row in curve.itertuples()]
+        ax.plot(range(len(curve)), curve["median_per_m2"], marker="o")
+        ax.set_xticks(range(len(curve)))
+        ax.set_xticklabels(labels, rotation=90, fontsize=6)
+    ax.set_title("Метр в большой квартире дешевле")
+    ax.set_xlabel("площадь, м²")
+    ax.set_ylabel("медиана, руб./м²")
+    ax.grid(alpha=0.3)
+
+    fig.tight_layout()
     return fig
 
 
