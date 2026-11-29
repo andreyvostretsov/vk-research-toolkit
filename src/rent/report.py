@@ -302,7 +302,7 @@ def quality_figure(ads: pd.DataFrame) -> plt.Figure:
     ax.grid(alpha=0.3, axis="y")
 
     ax = axes[2]
-    curve = area_curve(ads)
+    curve = area_curve(ads, min_n=100)
     if not curve.empty:
         labels = [f"{int(row.area_from)}–{int(row.area_to)}" for row in curve.itertuples()]
         ax.plot(range(len(curve)), curve["median_per_m2"], marker="o")

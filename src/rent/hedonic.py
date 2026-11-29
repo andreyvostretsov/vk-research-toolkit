@@ -117,6 +117,15 @@ def effect_table(ads: pd.DataFrame, features: Sequence[str] | None = None) -> pd
     return pd.DataFrame(rows, columns=EFFECT_COLUMNS)
 
 
+def _log_area(frame: pd.DataFrame) -> pd.DataFrame:
+    return pd.DataFrame({"log_area": np.log(frame["area_m2"])}, index=frame.index)
+
+
+def _room_dummies(frame: pd.DataFrame) -> pd.DataFrame:
+    rooms = frame["rooms"].clip(upper=4).astype(int).astype(str).rename("rooms")
+    return _dummies(rooms.to_frame(), "rooms")
+
+
 def variance_decomposition(ads: pd.DataFrame) -> pd.DataFrame:
     """Сколько разброса добавляет каждый следующий блок переменных."""
     frame = analysis_sample(ads)
@@ -125,24 +134,9 @@ def variance_decomposition(ads: pd.DataFrame) -> pd.DataFrame:
     y = np.log(frame["price_rub"].to_numpy(dtype=float))
     steps: list[tuple[str, list[pd.DataFrame]]] = [
         ("month", [_dummies(frame, "month")]),
-        ("area", [_dummies(frame, "month"), pd.DataFrame({"log_area": np.log(frame["area_m2"].to_numpy())})]),
-        (
-            "rooms",
-            [
-                _dummies(frame, "month"),
-                pd.DataFrame({"log_area": np.log(frame["area_m2"].to_numpy())}),
-                _dummies(frame["rooms"].clip(upper=4).astype(int).astype(str).rename("rooms").to_frame(), "rooms"),
-            ],
-        ),
-        (
-            "district",
-            [
-                _dummies(frame, "month"),
-                pd.DataFrame({"log_area": np.log(frame["area_m2"].to_numpy())}),
-                _dummies(frame["rooms"].clip(upper=4).astype(int).astype(str).rename("rooms").to_frame(), "rooms"),
-                _dummies(frame, "district"),
-            ],
-        ),
+        ("area", [_dummies(frame, "month"), _log_area(frame)]),
+        ("rooms", [_dummies(frame, "month"), _log_area(frame), _room_dummies(frame)]),
+        ("district", [_dummies(frame, "month"), _log_area(frame), _room_dummies(frame), _dummies(frame, "district")]),
     ]
     rows = []
     for step, parts in steps:
@@ -191,7 +185,7 @@ def rooms_premium(ads: pd.DataFrame) -> pd.DataFrame:
         [
             _dummies(frame, "month"),
             _dummies(frame, "district"),
-            pd.DataFrame({"log_area": np.log(frame["area_m2"].to_numpy())}),
+            _log_area(frame),
             pd.get_dummies(rooms.rename("rooms"), prefix="r").astype(float).drop(columns=["r_1"]),
         ],
         axis=1,
