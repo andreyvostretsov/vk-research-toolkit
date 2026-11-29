@@ -1,4 +1,5 @@
 import json
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -262,9 +263,12 @@ def test_readme_mentions_asking_prices(tmp_path):
 
 
 def test_mark_row_styles_only_named_row():
-    frame = pd.DataFrame({"2025": [1.0, 2.0, 3.0]}, index=["a", "b", "c"])
+    frame = pd.DataFrame(
+        {"2025": [1.0, 2.0, 3.0], "2026": [4.0, 5.0, 6.0]}, index=["a", "b", "c"]
+    )
     html = mark_row(frame, "b").to_html()
-    assert html.count("background-color: #fff3cd") == frame.shape[1]
+    style = re.search(r"<style[^>]*>(.*?)</style>", html, re.S).group(1)
+    assert sorted(set(re.findall(r"row(\d+)_col(\d+)", style))) == [("1", "0"), ("1", "1")]
 
 
 def test_mark_row_raises_on_missing_label():
