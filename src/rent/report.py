@@ -35,6 +35,7 @@ from .config import ConfigError  # noqa: E402
 from .hedonic import area_curve, effect_table, rooms_premium  # noqa: E402
 
 ADS_FILE = "ads.csv"
+HIGHLIGHT = "font-weight: bold; background-color: #fff3cd"
 
 VALIDATION_MONTHS = tuple(f"{year}-{month:02d}" for year in (2025, 2026) for month in range(1, 13))
 VALIDATION_COLUMNS = ["group_screen", "scope", "month", "n", "median"]
@@ -383,15 +384,13 @@ def write_plots(ads: pd.DataFrame, out_dir: Path | str) -> list[Path]:
 
 
 def mark_row(frame: pd.DataFrame, label: Any) -> "Styler":
-    """Тот же фрейм в обёртке Styler: строка `label` выделена, остальные обычные."""
+    """Тот же фрейм в обёртке Styler: строка подписи `label` выделена целиком."""
     if label not in frame.index:
         raise KeyError(f"Нет строки {label!r} в таблице")
     return frame.style.apply(
-        lambda row: ["font-weight: bold; background-color: #fff3cd"] * len(row)
-        if row.name == label
-        else [""] * len(row),
+        lambda row: [HIGHLIGHT] * len(row) if row.name == label else [""] * len(row),
         axis=1,
-    )
+    ).map_index(lambda value: HIGHLIGHT if value == label else "", axis=0)
 
 
 def load_ads(out_dir: Path | str) -> pd.DataFrame:

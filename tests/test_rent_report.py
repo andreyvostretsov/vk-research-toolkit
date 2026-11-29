@@ -285,6 +285,15 @@ def test_mark_row_styles_only_named_row():
     assert sorted(set(re.findall(r"row(\d+)_col(\d+)", style))) == [("1", "0"), ("1", "1")]
 
 
+def test_mark_row_styles_the_index_label_too():
+    frame = pd.DataFrame({"2025": [1.0, 2.0, 3.0]}, index=["a", "b", "c"])
+    html = mark_row(frame, "b").to_html()
+    style = re.search(r"<style[^>]*>(.*?)</style>", html, re.S).group(1)
+    assert "level0_row1" in style
+    assert "level0_row0" not in style
+    assert "level0_row2" not in style
+
+
 def test_mark_row_raises_on_missing_label():
     frame = pd.DataFrame({"2025": [1.0]}, index=["a"])
     with pytest.raises(KeyError, match="нет такого"):
