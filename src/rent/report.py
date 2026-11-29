@@ -17,6 +17,7 @@ if "IPython" not in sys.modules:
 
 import matplotlib.pyplot as plt  # noqa: E402
 import pandas as pd  # noqa: E402
+from pandas.io.formats.style import Styler  # noqa: E402
 
 from .aggregate import (  # noqa: E402
     MIN_DISTRICT_ADS,
@@ -377,6 +378,18 @@ def write_plots(ads: pd.DataFrame, out_dir: Path | str) -> list[Path]:
         _save(seasonality_figure(main), target / "rent_seasonality.png"),
         _save(composition_figure(ads), target / "rent_composition.png"),
     ]
+
+
+def mark_row(frame: pd.DataFrame, label: Any) -> Styler:
+    """Тот же фрейм в обёртке Styler: строка `label` выделена, остальные обычные."""
+    if label not in frame.index:
+        raise KeyError(f"Нет строки {label!r} в таблице")
+    return frame.style.apply(
+        lambda row: ["font-weight: bold; background-color: #fff3cd"] * len(row)
+        if row.name == label
+        else [""] * len(row),
+        axis=1,
+    )
 
 
 def load_ads(out_dir: Path | str) -> pd.DataFrame:

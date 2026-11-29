@@ -14,6 +14,7 @@ from src.rent.report import (
     districts_figure,
     drivers_figure,
     load_ads,
+    mark_row,
     monthly_figure,
     quality_figure,
     seasonality_figure,
@@ -258,3 +259,20 @@ def test_readme_mentions_asking_prices(tmp_path):
     path = write_readme(tmp_path, {"posts_total": 1}, None)
     text = path.read_text(encoding="utf-8")
     assert "запрашиваем" in text.lower()
+
+
+def test_mark_row_styles_only_named_row():
+    frame = pd.DataFrame({"2025": [1.0, 2.0, 3.0]}, index=["a", "b", "c"])
+    html = mark_row(frame, "b").to_html()
+    assert html.count("background-color: #fff3cd") == frame.shape[1]
+
+
+def test_mark_row_raises_on_missing_label():
+    frame = pd.DataFrame({"2025": [1.0]}, index=["a"])
+    with pytest.raises(KeyError, match="нет такого"):
+        mark_row(frame, "нет такого")
+
+
+def test_mark_row_on_empty_frame_raises_key_error():
+    with pytest.raises(KeyError):
+        mark_row(pd.DataFrame(), "b")
