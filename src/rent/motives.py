@@ -79,9 +79,12 @@ class MotiveHit:
 
 
 def normalize(text: object) -> str:
-    """Нижний регистр, `ё` → `е`, одиночные пробелы."""
-    value = str(text or "").lower().replace("ё", "е")
-    return " ".join(value.split())
+    """Нижний регистр, `ё` → `е`, одиночные пробелы; пропуск читается как пустая строка."""
+    if text is None or text is pd.NA or (not isinstance(text, str) and pd.isna(text)):
+        value = ""
+    else:
+        value = str(text)
+    return " ".join(value.lower().replace("ё", "е").split())
 
 
 def text_kind(text: object) -> str:

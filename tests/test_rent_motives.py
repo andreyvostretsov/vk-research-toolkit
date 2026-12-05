@@ -37,6 +37,12 @@ def test_empty_text_is_free():
     assert text_kind(None) == FREE
 
 
+def test_missing_value_is_free():
+    """pandas 3 читает текстовую колонку как str с pd.NA, а не как float NaN."""
+    assert text_kind(pd.NA) == FREE
+    assert extract_motives(pd.NA) == []
+
+
 def codes(hits):
     return {(hit.code, hit.polarity) for hit in hits}
 
