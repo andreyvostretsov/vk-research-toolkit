@@ -132,3 +132,13 @@ def test_parking_premium_is_recovered():
     row = table.iloc[0]
     assert row["n"] == 240
     assert 10 < row["effect_pct"] < 20
+
+
+def test_template_posts_are_ignored():
+    """Шаблонная публикация не может назвать мотив, поэтому в оценку не входит."""
+    frame = motive_frame()
+    expensive = frame.head(200).copy()
+    expensive["text"] = "Цена: 20000 Адрес: Мира ☎ 8-900"
+    expensive["price_rub"] = expensive["price_rub"] * 2
+    table = motive_effects(pd.concat([frame, expensive], ignore_index=True), codes=["parking"])
+    assert 10 < table.iloc[0]["effect_pct"] < 20

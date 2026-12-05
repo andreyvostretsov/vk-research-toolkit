@@ -438,6 +438,12 @@ def write_readme(out_dir: Path | str, quality: dict, config: Any = None) -> Path
         "- `rent_rooms_segment.csv`, `rent_daily.csv` — комнаты и посуточная аренда отдельно.",
         "- `rent_seasonality.csv`, `rent_composition.csv`, `rent_index.csv` — сезонность, состав, фиксированная корзина.",
         "- `rent_validation.csv` — сверка 2025–2026 по группам, включая дополнительную.",
+        "- `rent_motives_district.csv`, `rent_motives_year.csv`, `rent_motives_matrix.csv` —",
+        "  доля объявлений с мотивом по районам и двухлетним окнам, с интервалами Уилсона.",
+        "- `motive_effects.csv` — надбавка к ставке за каждый мотив при том же контроле, что у признаков.",
+        "- `rent_gap.csv` — разложение разрыва Свердловский—Ленинский: сколько даёт состав,",
+        "  сколько остаётся на сам район, с интервалом по месяцам.",
+        "- `rent_motives.png`, `motives_quality.json` — тепловая карта мотивов и знаменатели разметки.",
         "- `quality.json` — знаменатели и покрытие разбора.",
         "",
         "## Оговорки",
@@ -464,6 +470,21 @@ def _period(month: object) -> str:
         return "unknown"
     start = 2021 + ((year - 2021) // 2) * 2
     return f"{start}–{start + 1}"
+
+
+def recent_window(frame: pd.DataFrame, months: int = 24) -> tuple[str, str] | None:
+    """Последние `months` месяцев данных: (первый месяц, последний месяц).
+
+    Двенадцать месяцев не проходят порог в тысячу объявлений на район, поэтому
+    «недавнее» окно по умолчанию двухлетнее.
+    """
+    if "month" not in frame.columns:
+        return None
+    values = frame["month"].dropna().astype(str)
+    if values.empty:
+        return None
+    last = pd.Period(values.max(), freq="M")
+    return (str(last - (months - 1)), str(last))
 
 
 def motives_figure(matrix: pd.DataFrame) -> plt.Figure:
@@ -507,6 +528,9 @@ def write_motive_artifacts(ads: pd.DataFrame, out_dir: Path | str) -> dict[str, 
     matrix = motive_matrix(district)
     effects = motive_effects(frame)
     gap = decompose_gap(frame, *MOTIVE_PAIR)
+    window = recent_window(frame)
+    if window is not None:
+        gap = pd.concat([gap, decompose_gap(frame, *MOTIVE_PAIR, window=window)], ignore_index=True)
     paths = {
         "motives_district": _write_csv(district, target / "rent_motives_district.csv"),
         "motives_year": _write_csv(year, target / "rent_motives_year.csv"),

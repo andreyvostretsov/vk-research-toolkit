@@ -7,7 +7,7 @@ from typing import Sequence
 import numpy as np
 import pandas as pd
 
-from src.rent.motives import MOTIVE_CODES, OFFER, add_motives_column
+from src.rent.motives import FREE, MOTIVE_CODES, OFFER, add_motives_column, text_kind
 
 # Признаки, которые можно достать из текста объявления регулярным выражением.
 # Порядок — от самых устойчивых к самым подозрительным (см. раздел 7 тетради).
@@ -223,6 +223,12 @@ def motive_effects(ads: pd.DataFrame, codes: Sequence[str] | None = None) -> pd.
     if unknown:
         raise KeyError(f"неизвестный мотив: {unknown[0]}")
     frame = analysis_sample(ads)
+    if frame.empty:
+        return pd.DataFrame(columns=MOTIVE_EFFECT_COLUMNS)
+    # Шаблонная публикация не может назвать мотив: в сравнении «назван против не назван»
+    # она оказалась бы в контрольной группе и подменила бы эффект разницей между источниками.
+    if "text" in frame.columns:
+        frame = frame[[text_kind(text) == FREE for text in frame["text"]]]
     if frame.empty:
         return pd.DataFrame(columns=MOTIVE_EFFECT_COLUMNS)
     frame = add_motives_column(frame)

@@ -18,6 +18,7 @@ from src.rent.report import (
     mark_row,
     monthly_figure,
     quality_figure,
+    recent_window,
     seasonality_figure,
     write_plots,
     write_motive_artifacts,
@@ -334,3 +335,17 @@ def test_motive_artifacts_are_written(tmp_path):
     assert quality["codes"] == 12
     assert quality["thin_districts"] == ["А", "Б"]
     assert paths["motives_matrix"].read_text(encoding="utf-8").startswith("district,")
+
+
+def test_recent_window_covers_the_last_months():
+    frame = pd.DataFrame({"month": ["2021-11", "2026-10", "2025-12"]})
+    assert recent_window(frame, months=12) == ("2025-11", "2026-10")
+    assert recent_window(frame) == ("2024-11", "2026-10")
+    assert recent_window(pd.DataFrame({"month": []})) is None
+
+
+def test_readme_lists_motive_artifacts(tmp_path):
+    path = write_readme(tmp_path, {"posts_total": 1, "ads_total": 1}, None)
+    text = path.read_text(encoding="utf-8")
+    assert "rent_motives_district.csv" in text
+    assert "rent_gap.csv" in text
