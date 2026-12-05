@@ -20,6 +20,7 @@ from src.rent.report import (
     quality_figure,
     seasonality_figure,
     write_plots,
+    write_motive_artifacts,
     write_readme,
     write_tables,
 )
@@ -303,3 +304,33 @@ def test_mark_row_raises_on_missing_label():
 def test_mark_row_on_empty_frame_raises_key_error():
     with pytest.raises(KeyError):
         mark_row(pd.DataFrame(), "b")
+
+
+def motives_frame():
+    rows = []
+    for district in ("А", "Б"):
+        for month in ("2021-05", "2025-05"):
+            for _ in range(5):
+                rows.append(
+                    {
+                        "district": district,
+                        "month": month,
+                        "text": "рядом школа и парк",
+                        "price_rub": 25000.0,
+                        "area_m2": 40.0,
+                        "rooms": 1,
+                        "segment": "apartment",
+                    }
+                )
+    return pd.DataFrame(rows)
+
+
+def test_motive_artifacts_are_written(tmp_path):
+    paths = write_motive_artifacts(motives_frame(), tmp_path)
+    for key in ("motives_district", "motives_year", "motives_matrix", "quality", "figure"):
+        assert paths[key].exists(), key
+    quality = json.loads(paths["quality"].read_text(encoding="utf-8"))
+    assert quality["free_texts"] == 20
+    assert quality["codes"] == 12
+    assert quality["thin_districts"] == ["А", "Б"]
+    assert paths["motives_matrix"].read_text(encoding="utf-8").startswith("district,")

@@ -32,7 +32,17 @@ from .aggregate import (  # noqa: E402
 )
 from .clean import clean_ads  # noqa: E402
 from .config import ConfigError  # noqa: E402
-from .hedonic import area_curve, effect_table, rooms_premium  # noqa: E402
+from .decompose import decompose_gap  # noqa: E402
+from .hedonic import area_curve, effect_table, motive_effects, rooms_premium  # noqa: E402
+from .motives import (  # noqa: E402
+    FREE,
+    MOTIVE_CODES,
+    MOTIVE_TITLES,
+    add_motives_column,
+    motive_matrix,
+    motive_shares,
+    text_kind,
+)
 
 ADS_FILE = "ads.csv"
 HIGHLIGHT = "font-weight: bold; background-color: #fff3cd"
@@ -441,3 +451,89 @@ def write_readme(out_dir: Path | str, quality: dict, config: Any = None) -> Path
     path = target / "README.md"
     path.write_text("\n".join(lines), encoding="utf-8")
     return path
+
+
+MOTIVE_PAIR = ("Свердловский", "Ленинский")
+
+
+def _period(month: object) -> str:
+    """Двухлетнее окно для таблицы по годам: 2021–2022, 2023–2024, 2025–2026."""
+    try:
+        year = int(str(month)[:4])
+    except ValueError:
+        return "unknown"
+    start = 2021 + ((year - 2021) // 2) * 2
+    return f"{start}–{start + 1}"
+
+
+def motives_figure(matrix: pd.DataFrame) -> plt.Figure:
+    """Тепловая карта: районы по строкам, мотивы по столбцам, цвет — доля объявлений."""
+    fig, ax = plt.subplots(figsize=(11, 0.55 * max(len(matrix), 3) + 2))
+    if not matrix.empty:
+        values = matrix.to_numpy(dtype=float)
+        image = ax.imshow(
+            values, aspect="auto", cmap="YlGnBu", vmin=0.0, vmax=max(float(values.max()), 1e-9)
+        )
+        ax.set_xticks(range(matrix.shape[1]))
+        ax.set_xticklabels(
+            [MOTIVE_TITLES.get(code, code) for code in matrix.columns],
+            rotation=40,
+            ha="right",
+            fontsize=8,
+        )
+        ax.set_yticks(range(matrix.shape[0]))
+        ax.set_yticklabels([str(name) for name in matrix.index], fontsize=9)
+        for row in range(values.shape[0]):
+            for column in range(values.shape[1]):
+                ax.text(
+                    column, row, f"{values[row, column]:.0%}",
+                    ha="center", va="center", fontsize=6, color="black",
+                )
+        fig.colorbar(image, ax=ax, label="доля объявлений")
+    ax.set_title("За что платят: доля объявлений с мотивом по районам")
+    fig.tight_layout()
+    return fig
+
+
+def write_motive_artifacts(ads: pd.DataFrame, out_dir: Path | str) -> dict[str, Path]:
+    """Мотивы по районам и годам, надбавки, разложение разрыва и тепловая карта."""
+    target = Path(out_dir)
+    target.mkdir(parents=True, exist_ok=True)
+    frame = add_motives_column(ads)
+    if "month" in frame.columns:
+        frame["period"] = frame["month"].map(_period)
+    district = motive_shares(frame, by="district")
+    year = motive_shares(frame, by=("district", "period")) if "period" in frame.columns else pd.DataFrame()
+    matrix = motive_matrix(district)
+    effects = motive_effects(frame)
+    gap = decompose_gap(frame, *MOTIVE_PAIR)
+    paths = {
+        "motives_district": _write_csv(district, target / "rent_motives_district.csv"),
+        "motives_year": _write_csv(year, target / "rent_motives_year.csv"),
+        "motives_matrix": _write_csv(matrix.reset_index() if not matrix.empty else matrix, target / "rent_motives_matrix.csv"),
+        "motive_effects": _write_csv(effects, target / "motive_effects.csv"),
+        "gap": _write_csv(gap, target / "rent_gap.csv"),
+        "figure": _save(motives_figure(matrix), target / "rent_motives.png"),
+    }
+    total = len(frame)
+    free = int(sum(text_kind(text) == FREE for text in frame["text"])) if "text" in frame.columns else 0
+    ambiguous = 0
+    for hits in frame["motives"]:
+        polarities: dict[str, set[str]] = {}
+        for hit in hits:
+            polarities.setdefault(hit.code, set()).add(hit.polarity)
+        if any(len(values) > 1 for values in polarities.values()):
+            ambiguous += 1
+    thin = sorted(district.loc[district["thin"], "district"].astype(str).unique()) if not district.empty else []
+    quality = {
+        "ads": total,
+        "free_texts": free,
+        "template_share": float(1 - free / total) if total else 0.0,
+        "codes": len(MOTIVE_CODES),
+        "thin_districts": thin,
+        "ambiguous_share": float(ambiguous / total) if total else 0.0,
+    }
+    path = target / "motives_quality.json"
+    path.write_text(json.dumps(quality, ensure_ascii=False, indent=2), encoding="utf-8")
+    paths["quality"] = path
+    return paths
