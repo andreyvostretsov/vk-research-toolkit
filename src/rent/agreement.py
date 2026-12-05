@@ -106,6 +106,57 @@ def sample_for_coding(ads: pd.DataFrame, size: int = 200, seed: int = 20261205) 
     return result[columns].reset_index(drop=True)
 
 
+def summarize_validation(
+    annotations: pd.DataFrame,
+    codes: Sequence[str],
+    threshold: float = 0.6,
+) -> dict[str, object]:
+    """Каппа между кодировщиками и точность словаря против первого кодировщика.
+
+    `annotations` — длинная таблица: по строке на пару «объявление — кодировщик»,
+    колонки кодов заполнены вручную, `model_<код>` — что нашёл словарь.
+    """
+    result: dict[str, object] = {"codes": {}, "low": []}
+    if annotations.empty or "coder" not in annotations.columns:
+        return result
+    coders = sorted(str(value) for value in annotations["coder"].dropna().unique())
+    first_rows = annotations[annotations["coder"].astype(str) == coders[0]]
+    table = pd.DataFrame(index=list(codes), columns=["agreement", "kappa"], dtype=float)
+    if len(coders) >= 2:
+        second_rows = annotations[annotations["coder"].astype(str) == coders[1]]
+        measured = kappa_table(first_rows, second_rows, list(codes)).set_index("code")
+        table = measured.reindex(list(codes))
+    entries: dict[str, dict[str, object]] = {}
+    low: list[str] = []
+    for code in codes:
+        truth = pd.to_numeric(first_rows[code], errors="coerce") if code in first_rows.columns else pd.Series(dtype=float)
+        model_column = f"model_{code}"
+        if model_column in first_rows.columns:
+            model = first_rows[model_column].fillna(False).astype(bool)
+        else:
+            model = pd.Series(False, index=first_rows.index)
+        known = truth.notna()
+        correct_hits = int(((model == 1) & (truth == 1) & known).sum())
+        false_hits = int(((model == 1) & (truth == 0) & known).sum())
+        missed = int(((model == 0) & (truth == 1) & known).sum())
+        precision = correct_hits / (correct_hits + false_hits) if correct_hits + false_hits else float("nan")
+        recall = correct_hits / (correct_hits + missed) if correct_hits + missed else float("nan")
+        kappa = float(table.loc[code, "kappa"]) if code in table.index else float("nan")
+        agreement = float(table.loc[code, "agreement"]) if code in table.index else float("nan")
+        if not (kappa >= threshold):
+            low.append(code)
+        entries[code] = {
+            "kappa": kappa,
+            "agreement": agreement,
+            "precision": round(precision, 3) if precision == precision else float("nan"),
+            "recall": round(recall, 3) if recall == recall else float("nan"),
+            "n": int(known.sum()),
+        }
+    result["codes"] = entries
+    result["low"] = low
+    return result
+
+
 def write_codebook(path: Path | str, codes: Sequence[str] | None = None) -> Path:
     """Кодовая книга для ручной разметки: что считать мотивом и как читать полярность."""
     names = list(codes) if codes is not None else list(MOTIVE_CODES)

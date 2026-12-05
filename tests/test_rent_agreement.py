@@ -2,7 +2,7 @@
 
 import pandas as pd
 
-from src.rent.agreement import kappa_table, sample_for_coding
+from src.rent.agreement import kappa_table, sample_for_coding, summarize_validation
 
 
 def test_kappa_is_one_for_identical_annotations():
@@ -45,3 +45,29 @@ def test_sample_skips_template_posts():
     )
     sample = sample_for_coding(frame, size=2, seed=1)
     assert sample["post_id"].tolist() == [1]
+
+
+def annotated():
+    """Длинный формат: каждый пост размечен оба раза, «a» и «b»."""
+    return pd.DataFrame(
+        {
+            "post_id": [1, 2, 3, 4, 1, 2, 3, 4],
+            "coder": ["a", "a", "a", "a", "b", "b", "b", "b"],
+            "pets": [1, 0, 1, 0, 1, 0, 1, 0],
+            "model_pets": [1, 0, 1, 1, 1, 0, 1, 1],
+        }
+    )
+
+
+def test_validation_reports_kappa_and_precision():
+    report = summarize_validation(annotated(), ["pets"])
+    assert report["codes"]["pets"]["kappa"] == 1.0
+    assert report["codes"]["pets"]["precision"] == 0.667
+    assert report["low"] == []
+
+
+def test_disagreeing_coders_are_flagged_as_low():
+    frame = annotated()
+    frame.loc[2, "pets"] = 0
+    report = summarize_validation(frame, ["pets"], threshold=0.9)
+    assert "pets" in report["low"]
