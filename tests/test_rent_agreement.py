@@ -2,7 +2,13 @@
 
 import pandas as pd
 
-from src.rent.agreement import kappa_table, sample_for_coding, summarize_validation
+from src.rent.agreement import (
+    kappa_table,
+    model_answers,
+    sample_for_coding,
+    summarize_validation,
+    write_codebook,
+)
 
 
 def test_kappa_is_one_for_identical_annotations():
@@ -45,6 +51,44 @@ def test_sample_skips_template_posts():
     )
     sample = sample_for_coding(frame, size=2, seed=1)
     assert sample["post_id"].tolist() == [1]
+
+
+def test_sample_is_blind_and_has_coder_column():
+    frame = pd.DataFrame(
+        {
+            "post_id": [1, 2],
+            "district": ["А", "А"],
+            "month": ["2025-01", "2025-01"],
+            "text": ["рядом школа", "тихий двор"],
+        }
+    )
+    sample = sample_for_coding(frame, size=2, seed=1)
+    assert "coder" in sample.columns
+    assert "model_school" not in sample.columns
+    assert sample["coder"].isna().all()
+
+
+def test_model_answers_count_mentions_in_any_polarity():
+    frame = pd.DataFrame(
+        {
+            "post_id": [1, 2],
+            "district": ["А", "А"],
+            "month": ["2025-01", "2025-01"],
+            "text": ["Сдаётся только без животных", "рядом школа"],
+        }
+    )
+    answers = model_answers(frame)
+    assert bool(answers.loc[answers["post_id"] == 1, "model_pets"].item())
+    assert bool(answers.loc[answers["post_id"] == 2, "model_school"].item())
+    assert not bool(answers.loc[answers["post_id"] == 1, "model_school"].item())
+
+
+def test_codebook_has_definition_and_examples(tmp_path):
+    path = write_codebook(tmp_path / "codebook.md", ["pets"])
+    text = path.read_text(encoding="utf-8")
+    assert "животные" in text
+    assert "Да:" in text and "Нет:" in text
+    assert "coder" in text
 
 
 def annotated():

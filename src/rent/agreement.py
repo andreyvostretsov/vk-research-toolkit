@@ -9,10 +9,76 @@ import numpy as np
 import pandas as pd
 from sklearn.metrics import cohen_kappa_score
 
-from src.rent.motives import FREE, MOTIVE_CODES, MOTIVES, OFFER, extract_motives, text_kind
+from src.rent.motives import FREE, MOTIVE_CODES, MOTIVES, extract_motives, text_kind
 
 KAPPA_COLUMNS = ["code", "n", "agreement", "kappa"]
-SAMPLE_COLUMNS = ["post_id", "district", "month", "text"]
+SAMPLE_COLUMNS = ["post_id", "district", "month", "text", "coder"]
+ANSWER_COLUMNS = ["post_id"] + [f"model_{code}" for code in MOTIVE_CODES]
+
+# Определение кода для человека, примеры «да» и пример «нет». Словарь проверяется
+# на признак «код назван», поэтому ограничение («только без животных») — это тоже «да».
+MOTIVE_DEFINITIONS: dict[str, tuple[str, tuple[str, ...], str]] = {
+    "school": (
+        "школа, садик, гимназия или лицей рядом",
+        ("школа во дворе", "садик через дорогу"),
+        "дом сдан, ключи у меня",
+    ),
+    "park": (
+        "парк, сквер, набережная, лес или озеро рядом",
+        ("выход в парк", "до леса десять минут"),
+        "окна на соседний дом",
+    ),
+    "transport": (
+        "остановка, метро, трамвай или автобус рядом",
+        ("остановка под окнами", "метро в двух шагах"),
+        "добираться на машине",
+    ),
+    "parking": (
+        "парковка, паркинг, гараж или машиноместо",
+        ("парковка во дворе", "подземный паркинг"),
+        "двор узкий, но проезд есть",
+    ),
+    "pets": (
+        "животные: можно или нельзя",
+        ("можно с кошкой", "только без животных"),
+        "жильцы без ограничений",
+    ),
+    "furniture": (
+        "мебель и техника в квартире",
+        ("диван, шкаф, стиральная машина", "полностью с мебелью"),
+        "пустая квартира",
+    ),
+    "renovation": (
+        "ремонт, новизна, новостройка",
+        ("сделан ремонт", "никто не жил"),
+        "бабушкин вариант",
+    ),
+    "infrastructure": (
+        "магазины, аптеки, поликлиника, фитнес рядом",
+        ("магазин на первом этаже", "поликлиника рядом"),
+        "спальный район",
+    ),
+    "quiet_yard": (
+        "тихий или закрытый двор",
+        ("тихий двор", "закрытый двор со шлагбаумом"),
+        "двор проходной",
+    ),
+    "balcony": (
+        "балкон или лоджия",
+        ("балкон застеклён", "лоджия на две комнаты"),
+        "окна только на одну сторону",
+    ),
+    "work_study": (
+        "работа или учёба рядом: вуз, техникум, центр",
+        ("до университета пешком", "рядом работа"),
+        "спальный район",
+    ),
+    "no_deposit": (
+        "без залога или без комиссии",
+        ("без залога", "без комиссии"),
+        "залог половина месяца",
+    ),
+}
 
 
 def _side(frame: pd.DataFrame, code: str, side: str) -> pd.Series:
@@ -74,12 +140,12 @@ def _quotas(sizes: list[int], wanted: int) -> list[int]:
 
 
 def sample_for_coding(ads: pd.DataFrame, size: int = 200, seed: int = 20261205) -> pd.DataFrame:
-    """Стратифицированная выборка свободных текстов для ручной разметки.
+    """Стратифицированная выборка свободных текстов для слепой ручной разметки.
 
-    Страты — район и год. В выборке уже лежит ответ словаря (`model_<код>`),
-    а колонки кодов пустые: их заполняет кодировщик.
+    Страты — район и год. Ответы словаря в файл не попадают: они лежат отдельно,
+    в `model_answers`, иначе разметка перестаёт быть слепой.
     """
-    columns = SAMPLE_COLUMNS + [f"model_{code}" for code in MOTIVE_CODES] + list(MOTIVE_CODES)
+    columns = SAMPLE_COLUMNS + list(MOTIVE_CODES)
     if ads.empty or "text" not in ads.columns:
         return pd.DataFrame(columns=columns)
     frame = ads[[text_kind(text) == FREE for text in ads["text"]]].copy()
@@ -97,13 +163,22 @@ def sample_for_coding(ads: pd.DataFrame, size: int = 200, seed: int = 20261205) 
         for (_, positions), quota in zip(groups, quotas)
     ]
     result = frame.iloc[np.sort(np.concatenate(picked))].copy()
-    hits = [
-        {hit.code for hit in extract_motives(text) if hit.polarity == OFFER} for text in result["text"]
-    ]
+    result["coder"] = pd.NA
     for code in MOTIVE_CODES:
-        result[f"model_{code}"] = [code in item for item in hits]
         result[code] = pd.NA
     return result[columns].reset_index(drop=True)
+
+
+def model_answers(sample: pd.DataFrame) -> pd.DataFrame:
+    """Что нашёл словарь на этих объявлениях: отдельный файл для сверки после разметки."""
+    columns = list(ANSWER_COLUMNS)
+    if sample.empty or "text" not in sample.columns:
+        return pd.DataFrame(columns=columns)
+    hits = [{hit.code for hit in extract_motives(text)} for text in sample["text"]]
+    answers = pd.DataFrame({"post_id": sample["post_id"].to_numpy()})
+    for code in MOTIVE_CODES:
+        answers[f"model_{code}"] = [code in item for item in hits]
+    return answers[columns]
 
 
 def summarize_validation(
@@ -158,28 +233,38 @@ def summarize_validation(
 
 
 def write_codebook(path: Path | str, codes: Sequence[str] | None = None) -> Path:
-    """Кодовая книга для ручной разметки: что считать мотивом и как читать полярность."""
+    """Кодовая книга для ручной разметки: определение, примеры «да» и «нет», протокол."""
     names = list(codes) if codes is not None else list(MOTIVE_CODES)
     target = Path(path)
     target.parent.mkdir(parents=True, exist_ok=True)
     lines = [
         "# Кодовая книга мотивов",
         "",
-        "Разметка по тексту объявления: назван мотив или нет. Мотив — то, ради чего",
-        "жильцу стоило бы выбрать квартиру: школа рядом, парковка, мебель, отсутствие залога.",
+        "Мотив — то, ради чего жилец выбирает квартиру: школа рядом, парковка, мебель,",
+        "отсутствие залога. Разметка отвечает на один вопрос: назван ли код в объявлении.",
         "",
-        "Полярность: `offer` — мотив назван как удобство, `restriction` — как ограничение",
-        "(«без животных», «требует ремонта»). Для разметки достаточно бинарного признака:",
-        "мотив упомянут в любом роде.",
+        "## Протокол",
+        "",
+        "1. Размечайте `motives_coding_sample.csv`. Тексты идут подряд, ответы словаря лежат",
+        "   в отдельном файле `motives_coding_model.csv` и до сверки не открываются.",
+        "2. Заполните колонку `coder` значением `a`, колонки кодов — 1, 0 или пусто.",
+        "3. Через две недели пройдите те же 200 объявлений вслепую второй раз: скопируйте",
+        "   строки, поставьте `coder = b`, заполните коды заново, не подглядывая в первый проход.",
+        "4. `scripts/score_motives_validation.py` сольёт ответы по `post_id` и посчитает каппу.",
+        "",
+        "Полярность в разметке не различается: и «можно с кошкой», и «только без животных» —",
+        "это упоминание кода `pets`. Удобство и ограничение считаются отдельно уже в анализе.",
         "",
     ]
     for code in names:
+        definition, examples, counter_example = MOTIVE_DEFINITIONS[code]
         lines += [
-            f"## {code}",
+            f"## {code} — {definition}",
             "",
-            "Срабатывает на: " + ", ".join(f"«{pattern}»" for pattern in MOTIVES[code]),
+            "Да: " + "; ".join(f"«{example}»" for example in examples) + ".",
+            f"Нет: «{counter_example}».",
             "",
-            "1 — мотив упомянут; 0 — не упомянут; пусто — не удалось решить.",
+            "Подсказка для словаря: " + ", ".join(f"«{pattern}»" for pattern in MOTIVES[code]),
             "",
         ]
     target.write_text("\n".join(lines), encoding="utf-8")
