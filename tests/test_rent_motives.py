@@ -1,4 +1,7 @@
-"""Флаг формата текста и разметка мотивов."""
+"""Флаг формата текста, разметка мотивов и доли по районам."""
+
+import pandas as pd
+import pytest
 
 from src.rent.motives import (
     FREE,
@@ -6,7 +9,11 @@ from src.rent.motives import (
     RESTRICTION,
     TEMPLATE,
     extract_motives,
+    motive_index,
+    motive_matrix,
+    motive_shares,
     text_kind,
+    wilson_interval,
 )
 
 
@@ -66,3 +73,54 @@ def test_school_and_park_are_codes():
     assert ("school", OFFER) in hits
     assert ("park", OFFER) in hits
     assert ("transport", OFFER) in hits
+
+
+def frame():
+    return pd.DataFrame(
+        {
+            "district": ["А", "А", "Б", "Б"],
+            "text": [
+                "рядом школа и парк",
+                "рядом школа, без животных",
+                "тихий двор",
+                "сдам без посредников Цена: 20000 Адрес: Мира",
+            ],
+        }
+    )
+
+
+def test_wilson_interval_bounds():
+    lo, hi = wilson_interval(5, 10)
+    assert 0.2 < lo < 0.5
+    assert 0.5 < hi < 0.8
+    assert wilson_interval(0, 0) == (0.0, 0.0)
+
+
+def test_shares_use_free_texts_only():
+    shares = motive_shares(frame(), min_n=1)
+    letters = set(shares["district"])
+    assert letters == {"А", "Б"}
+    a = shares[(shares["district"] == "А") & (shares["code"] == "school")].iloc[0]
+    assert a["n_ads"] == 2
+    assert a["n_hits"] == 2
+    assert a["share"] == 1.0
+
+
+def test_thin_district_is_marked():
+    shares = motive_shares(frame(), min_n=3)
+    assert shares["thin"].all()
+
+
+def test_matrix_is_district_by_code():
+    matrix = motive_matrix(motive_shares(frame(), min_n=1))
+    assert list(matrix.index) == ["А", "Б"]
+    assert "school" in matrix.columns
+
+
+def test_index_compares_district_with_city():
+    index = motive_index(motive_shares(frame(), min_n=1))
+    school = index[index["code"] == "school"].set_index("district")["index"]
+    assert school["А"] == pytest.approx(1.5)  # 1.0 в А против 2/3 по городу
+    assert school["Б"] == 0.0
+    yard = index[index["code"] == "quiet_yard"].set_index("district")["index"]
+    assert yard["Б"] == pytest.approx(3.0)  # 1.0 в Б против 1/3 по городу

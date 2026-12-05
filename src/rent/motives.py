@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
+import math
 import re
 from dataclasses import dataclass
+from typing import Sequence
 
 import pandas as pd
 
@@ -108,3 +110,87 @@ def add_motives_column(frame: pd.DataFrame, text_column: str = "text") -> pd.Dat
         return result
     result["motives"] = [extract_motives(text) for text in result[text_column]]
     return result
+
+
+MOTIVE_COLUMNS = ["code", "n_ads", "n_hits", "share", "lo", "hi", "thin"]
+
+
+def wilson_interval(hits: int, total: int, z: float = 1.96) -> tuple[float, float]:
+    """Интервал доли по Уилсону: при малых n не схлопывается в точку."""
+    if total <= 0:
+        return (0.0, 0.0)
+    p = hits / total
+    denominator = 1 + z * z / total
+    centre = (p + z * z / (2 * total)) / denominator
+    margin = z * math.sqrt(p * (1 - p) / total + z * z / (4 * total * total)) / denominator
+    return (max(0.0, centre - margin), min(1.0, centre + margin))
+
+
+def _keys(by: str | Sequence[str]) -> list[str]:
+    return [by] if isinstance(by, str) else list(by)
+
+
+def motive_shares(
+    frame: pd.DataFrame,
+    by: str | Sequence[str] = "district",
+    polarity: str = OFFER,
+    kind: str | None = FREE,
+    min_n: int = 300,
+) -> pd.DataFrame:
+    """Доля объявлений с мотивом по группам: знаменатель — все объявления среза."""
+    keys = _keys(by)
+    columns = keys + MOTIVE_COLUMNS
+    empty = pd.DataFrame(columns=columns)
+    if frame.empty or "text" not in frame.columns:
+        return empty
+    work = frame
+    if kind is not None:
+        work = work[[text_kind(text) == kind for text in work["text"]]]
+    if work.empty:
+        return empty
+    hits = [extract_motives(text) for text in work["text"]]
+    rows: list[dict[str, object]] = []
+    for key, positions in work.groupby(keys, sort=True, dropna=False).indices.items():
+        values = key if isinstance(key, tuple) else (key,)
+        label = dict(zip(keys, values))
+        group = [hits[position] for position in positions]
+        n_ads = len(group)
+        for code in MOTIVE_CODES:
+            n_hits = sum(any(hit.code == code and hit.polarity == polarity for hit in item) for item in group)
+            share = n_hits / n_ads
+            lo, hi = wilson_interval(n_hits, n_ads)
+            rows.append(
+                {
+                    **label,
+                    "code": code,
+                    "n_ads": n_ads,
+                    "n_hits": n_hits,
+                    "share": share,
+                    "lo": lo,
+                    "hi": hi,
+                    "thin": n_ads < min_n,
+                }
+            )
+    result = pd.DataFrame(rows, columns=columns)
+    return result.sort_values(keys + ["code"]).reset_index(drop=True)
+
+
+def motive_matrix(shares: pd.DataFrame, by: str = "district") -> pd.DataFrame:
+    """Широкая таблица «группа × код»: доли мотивов, пропуски заполнены нулём."""
+    if shares.empty:
+        return pd.DataFrame()
+    index = by
+    return shares.pivot(index=index, columns="code", values="share").fillna(0.0)
+
+
+def motive_index(shares: pd.DataFrame, by: str = "district") -> pd.DataFrame:
+    """Доля мотива в группе, делённая на долю того же мотива по всему срезу."""
+    keys = _keys(by)
+    columns = keys + ["code", "share", "index"]
+    if shares.empty:
+        return pd.DataFrame(columns=columns)
+    totals = shares.groupby("code")[["n_hits", "n_ads"]].sum()
+    city = (totals["n_hits"] / totals["n_ads"]).where(totals["n_ads"] > 0)
+    result = shares.copy()
+    result["index"] = result["share"] / result["code"].map(city)
+    return result[columns].reset_index(drop=True)
