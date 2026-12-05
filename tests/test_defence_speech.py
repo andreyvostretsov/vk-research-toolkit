@@ -6,7 +6,7 @@ import json
 import re
 from pathlib import Path
 
-from docs.defence.speech_text import BLOCKS, SUBTITLE, WPM
+from docs.defence.speech_text import BLOCKS, SUBTITLE, WPM, spoken_words
 
 NOTEBOOK = Path("notebooks/krasnoyarsk_rent.ipynb")
 BUDGET = {
@@ -32,8 +32,42 @@ def spoken() -> dict[str, int]:
             current = block[2]
             result.setdefault(current, 0)
         elif block[0] == "p":
-            result[current] += len(block[1].split())
+            result[current] += spoken_words(block[1])
     return result
+
+
+def intro_list() -> dict[str, str]:
+    """Оглавление из вступления тетради: номер -> строка."""
+    cells = json.loads(NOTEBOOK.read_text(encoding="utf-8"))["cells"]
+    listed: dict[str, str] = {}
+    in_toc = False
+    for cell in cells:
+        if cell["cell_type"] != "markdown":
+            continue
+        for line in cell["source"]:
+            text = line.strip()
+            if text.startswith("**Как устроен отчёт**"):
+                in_toc = True
+                continue
+            if not in_toc:
+                continue
+            match = re.match(r"^(\d+)\. (.+)$", text)
+            if match:
+                listed[match.group(1)] = match.group(2)
+            elif text and listed:
+                return listed
+    return listed
+
+
+def test_spoken_words_counts_words_not_dashes():
+    assert spoken_words("Пять — десять метров") == 3
+    assert spoken_words("тридцать пять–сорок пять метров") == 5
+    assert spoken_words("") == 0
+
+
+def test_notebook_intro_lists_every_section():
+    headings = {key: value for key, value in notebook_headings().items() if "." not in key}
+    assert sorted(intro_list()) == sorted(headings), (intro_list(), headings)
 
 
 def timecodes() -> list[tuple[int, int]]:

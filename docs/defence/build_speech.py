@@ -6,7 +6,7 @@ from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
 from docx.shared import Cm, Pt, RGBColor
 
-from docs.defence.speech_text import BLOCKS, SUBTITLE, TITLE, WPM
+from docs.defence.speech_text import BLOCKS, SUBTITLE, TITLE, WPM, spoken_words
 
 OUT = "docs/defence/krasnoyarsk-rent-speech.docx"
 
@@ -88,8 +88,9 @@ def main() -> None:
         else:
             paragraph = document.add_paragraph(block[1])
             paragraph.paragraph_format.first_line_indent = Cm(0.9)
+            paragraph.paragraph_format.keep_together = True
             paragraph.alignment = WD_ALIGN_PARAGRAPH.LEFT
-            words += len(block[1].split())
+            words += spoken_words(block[1])
 
     document.save(OUT)
     shows = sum(1 for block in BLOCKS if block[0] == "show")

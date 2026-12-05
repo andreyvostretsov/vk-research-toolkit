@@ -38,7 +38,7 @@
 
 **Interfaces:**
 - Consumes: nothing.
-- Produces: `speech_text.BLOCKS: list[tuple]` (same shape as today: `("h", time, title, ref)`, `("p", text)`, `("show", text)`), `speech_text.TITLE: str`, `speech_text.SUBTITLE: str`, `speech_text.WPM: int = 135`.
+- Produces: `speech_text.BLOCKS: list[tuple]` (same shape as today: `("h", time, title, ref)`, `("p", text)`, `("show", text)`), `speech_text.TITLE: str`, `speech_text.SUBTITLE: str`, `speech_text.WPM: int = 135`, `speech_text.spoken_words(text: str) -> int` (counts words, not dashes; splits en-dash ranges).
 
 - [ ] **Step 1: Move `BLOCKS` into `docs/defence/speech_text.py`**
 
@@ -100,7 +100,7 @@ import json
 import re
 from pathlib import Path
 
-from docs.defence.speech_text import BLOCKS, SUBTITLE, WPM
+from docs.defence.speech_text import BLOCKS, SUBTITLE, WPM, spoken_words
 
 NOTEBOOK = Path("notebooks/krasnoyarsk_rent.ipynb")
 BUDGET = {
@@ -121,7 +121,7 @@ def spoken() -> dict[str, int]:
             current = block[2]
             result.setdefault(current, 0)
         elif block[0] == "p":
-            result[current] += len(block[1].split())
+            result[current] += spoken_words(block[1])
     return result
 
 
@@ -197,6 +197,8 @@ def notebook_headings() -> dict[str, str]:
     return found
 ```
 
+Two more tests belong in this file, added during the fix pass: `test_spoken_words_counts_words_not_dashes` (the word counter must ignore `—` and split en-dash ranges, or the budget is measured on punctuation) and `test_notebook_intro_lists_every_section` (the notebook's own table of contents must list every numbered heading; the stale TOC survived the first pass unnoticed).
+
 - [ ] **Step 2: Run the tests to verify they fail**
 
 Run: `.venv\Scripts\python.exe -m pytest tests/test_defence_speech.py -q`
@@ -247,8 +249,8 @@ Required content per block, no more:
 - **Данные (95):** 174 631 пост → 136 938 объявлений → 75 308 в выборке; половина потерь — граница предмета; дубли 21%; правила, качество измерено (80% цена, 73% площадь, ручная проверка 200 объявлений).
 - **Рост ставки (110):** медиана 16 500 → 30 000, в 1,8 раза; метр 435 → 800; фиксированная корзина 16 000 → 30 000 — состав предложения на рост не влияет.
 - **Районы (95):** семь районов, 2026: Центральный 32 тыс., Ленинский 23; разрыв 5 → 9 тыс. рублей при почти неизменной доле; быстрее всех Свердловский +87%, медленнее всех Ленинский +53%.
-- **За что платят (130):** разрыв Свердловский — Ленинский за два года 19,8%; метраж, комнатность и ремонт объясняют 25,7%, то есть три четверти разрыва не в квартире; тихий двор +13,8% (260 объявлений), парковка +11,1% (588), «можно под работу» +9,1% (334); оговорка — это слова из свободных текстов, 29% выборки, шаблонные объявления отсеяны.
-- **Что определяет ставку (120):** месяц 31%, площадь +38 (вместе 69), комнаты +1, район +2,5; двушка дороже студии на 10%, трёшка на 17, четырёхкомнатная на 26,5; «без мебели» −15%, «без ремонта» −23 (146 объявлений); признаки-шаблоны дают +10 по выборке и +2 внутри группы — как факт не использую.
+- **За что платят (130):** разрыв Свердловский — Ленинский за два года 19,8%; метраж и комнатность объясняют 25,7%, то есть три четверти разрыва — не в размерах квартиры; тихий двор +13,8% (260 объявлений), парковка +11,1% (588), близость к работе и учёбе +9,1% (334); оговорка — это слова из свободных текстов, 29% выборки, шаблонные объявления отсеяны.
+- **Что определяет ставку (120):** месяц 31%, площадь +38 (вместе 69), комнаты +1, район +2,5; двушка, трёшка и четырёхкомнатная дороже однушки на 10, 17 и 26,5% (студия дешевле однушки на 1,5%); «без мебели» −15%, «без ремонта» −23 (146 объявлений); признаки-шаблоны дают +10 по выборке и +2 внутри группы — как факт не использую.
 - **Почему росли (105):** аренда +76% с 2022, цены в крае +49; инфляция объясняет 65%, ещё 18% — рынок аренды; ипотека: 0,83 → 0,16 → −0,48 — канал не подтверждается; ввод жилья рос вместе с арендой — тоже нет; остаётся спрос, но его моими рядами не проверить.
 - **Ограничения и вывод (85):** запрашиваемые цены, выжившие объявления, медианы групп различаются на 51%, одна группа даёт около 70%; вывод — рост в 1,8 раза это цены, а не состав; разрыв в рублях вырос и на три четверти не объясняется квартирой; инфляция объясняет большую часть роста; следующий шаг — спрос.
 
