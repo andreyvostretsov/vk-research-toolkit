@@ -7,6 +7,8 @@ from typing import Sequence
 import numpy as np
 import pandas as pd
 
+from src.rent.motives import MOTIVE_CODES, OFFER, add_motives_column
+
 # Признаки, которые можно достать из текста объявления регулярным выражением.
 # Порядок — от самых устойчивых к самым подозрительным (см. раздел 7 тетради).
 FEATURES: dict[str, str] = {
@@ -22,6 +24,7 @@ EFFECT_COLUMNS = ["feature", "effect_pct", "lo_pct", "hi_pct", "n", "share"]
 DECOMPOSITION_COLUMNS = ["step", "r2"]
 CURVE_COLUMNS = ["area_from", "area_to", "n", "median_per_m2"]
 ROOMS_COLUMNS = ["rooms", "effect_pct", "lo_pct", "hi_pct", "n"]
+MOTIVE_EFFECT_COLUMNS = ["code", "effect_pct", "lo_pct", "hi_pct", "n", "share", "thin"]
 
 MIN_PRICE = 3000.0
 MAX_PRICE = 600000.0
@@ -207,3 +210,42 @@ def rooms_premium(ads: pd.DataFrame) -> pd.DataFrame:
             }
         )
     return pd.DataFrame(rows, columns=ROOMS_COLUMNS)
+
+
+def motive_effects(ads: pd.DataFrame, codes: Sequence[str] | None = None) -> pd.DataFrame:
+    """Надбавка за мотив при том же контроле, что и у признаков из текста.
+
+    Мотив берётся только в полярности `offer`: «без животных» — ограничение,
+    а не удобство, и в надбавку за животных попадать не должно.
+    """
+    names = list(codes) if codes is not None else list(MOTIVE_CODES)
+    unknown = [code for code in names if code not in MOTIVE_CODES]
+    if unknown:
+        raise KeyError(f"неизвестный мотив: {unknown[0]}")
+    frame = analysis_sample(ads)
+    if frame.empty:
+        return pd.DataFrame(columns=MOTIVE_EFFECT_COLUMNS)
+    frame = add_motives_column(frame)
+    base = _controls(frame).to_numpy(dtype=float)
+    y = np.log(frame["price_rub"].to_numpy(dtype=float))
+    rows = []
+    for code in names:
+        flag = frame["motives"].map(
+            lambda hits: float(any(hit.code == code and hit.polarity == OFFER for hit in hits))
+        )
+        matrix = np.column_stack([base, flag.to_numpy(dtype=float)])
+        beta, se, _ = _fit(y, matrix)
+        effect, error = beta[-1], se[-1]
+        count = int(flag.sum())
+        rows.append(
+            {
+                "code": code,
+                "effect_pct": float((np.exp(effect) - 1) * 100),
+                "lo_pct": float((np.exp(effect - 1.96 * error) - 1) * 100),
+                "hi_pct": float((np.exp(effect + 1.96 * error) - 1) * 100),
+                "n": count,
+                "share": float(flag.mean()),
+                "thin": count < 200,
+            }
+        )
+    return pd.DataFrame(rows, columns=MOTIVE_EFFECT_COLUMNS)

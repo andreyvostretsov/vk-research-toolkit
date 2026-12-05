@@ -8,6 +8,7 @@ from src.rent.hedonic import (
     analysis_sample,
     area_curve,
     effect_table,
+    motive_effects,
     rooms_premium,
     variance_decomposition,
 )
@@ -99,3 +100,35 @@ def test_empty_frame_gives_empty_tables():
     assert variance_decomposition(empty).empty
     assert area_curve(empty).empty
     assert rooms_premium(empty).empty
+    assert motive_effects(empty).empty
+
+
+def motive_frame():
+    """Надбавка за парковку 15% при равной площади, комнатности, районе и месяце."""
+    rng = np.random.default_rng(7)
+    rows = []
+    for month in ("2025-01", "2025-02"):
+        for district in ("А", "Б"):
+            for parking in (False, True):
+                for _ in range(60):
+                    area = rng.uniform(30, 60)
+                    price = 20000 * (area / 40) * (1.15 if parking else 1.0) * (1.05 if district == "А" else 1.0)
+                    rows.append(
+                        {
+                            "month": month,
+                            "district": district,
+                            "rooms": 1,
+                            "area_m2": area,
+                            "price_rub": price * rng.uniform(0.97, 1.03),
+                            "segment": "apartment",
+                            "text": "парковка во дворе" if parking else "тихий двор",
+                        }
+                    )
+    return pd.DataFrame(rows)
+
+
+def test_parking_premium_is_recovered():
+    table = motive_effects(motive_frame(), codes=["parking"])
+    row = table.iloc[0]
+    assert row["n"] == 240
+    assert 10 < row["effect_pct"] < 20
