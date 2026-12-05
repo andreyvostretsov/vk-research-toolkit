@@ -164,6 +164,11 @@ def motive_shares(
         work = work[[text_kind(text) == kind for text in work["text"]]]
     if work.empty:
         return empty
+    # Объявление без района не образует район: в таблицу по районам оно не попадает,
+    # а его доля видна в motives_quality.json.
+    work = work.dropna(subset=keys)
+    if work.empty:
+        return empty
     hits = [extract_motives(text) for text in work["text"]]
     rows: list[dict[str, object]] = []
     for key, positions in work.groupby(keys, sort=True, dropna=False).indices.items():

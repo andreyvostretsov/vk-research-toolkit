@@ -549,10 +549,12 @@ def write_motive_artifacts(ads: pd.DataFrame, out_dir: Path | str) -> dict[str, 
         if any(len(values) > 1 for values in polarities.values()):
             ambiguous += 1
     thin = sorted(district.loc[district["thin"], "district"].astype(str).unique()) if not district.empty else []
+    no_district = int(frame["district"].isna().sum()) if "district" in frame.columns else 0
     quality = {
         "ads": total,
         "free_texts": free,
         "template_share": float(1 - free / total) if total else 0.0,
+        "no_district": no_district,
         "codes": len(MOTIVE_CODES),
         "thin_districts": thin,
         "ambiguous_share": float(ambiguous / total) if total else 0.0,

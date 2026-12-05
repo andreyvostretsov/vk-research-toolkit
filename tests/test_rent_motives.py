@@ -117,6 +117,13 @@ def test_matrix_is_district_by_code():
     assert "school" in matrix.columns
 
 
+def test_missing_district_is_skipped():
+    frame = pd.DataFrame({"district": ["А", None], "text": ["рядом школа", "рядом парк"]})
+    shares = motive_shares(frame, min_n=1)
+    assert list(shares["district"].unique()) == ["А"]
+    assert int(shares["n_ads"].max()) == 1
+
+
 def test_index_compares_district_with_city():
     index = motive_index(motive_shares(frame(), min_n=1))
     school = index[index["code"] == "school"].set_index("district")["index"]
