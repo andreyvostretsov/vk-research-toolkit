@@ -64,3 +64,13 @@ def test_build_and_report_offline(tmp_path):
     assert (project / "data/rent/out/ads.csv").exists()
     assert main(["rent", "report", "--config", str(config)]) == 0
     assert (project / "data/rent/out/rent_monthly.csv").exists()
+    assert (project / "data/rent/out/rent_motives_district.csv").exists()
+    assert (project / "data/rent/out/motives_quality.json").exists()
+
+
+def test_motives_command_is_registered():
+    parser = build_parser()
+    action = next(a for a in parser._actions if getattr(a, "choices", None) and "rent" in a.choices)
+    rent_parser = action.choices["rent"]
+    sub = next(a for a in rent_parser._actions if getattr(a, "choices", None))
+    assert "motives" in sub.choices

@@ -16,7 +16,13 @@ from .clean import build_ads
 from .collect import collect_posts, read_posts
 from .config import ConfigError, RentConfig, load_rent_config
 from .geo import GeoResolver
-from .report import unknown_streets_table, write_plots, write_readme, write_tables
+from .report import (
+    unknown_streets_table,
+    write_motive_artifacts,
+    write_plots,
+    write_readme,
+    write_tables,
+)
 
 ADS_FILE = "ads.csv"
 
@@ -39,6 +45,13 @@ def add_rent_parser(subparsers: Any) -> None:
 
     report = rent_sub.add_parser("report", help="ads.csv -> tables, plots, quality.json.")
     report.add_argument("--config", required=True, help="Path to rent.yaml.")
+
+    motives = rent_sub.add_parser("motives", help="ads_clean.csv -> motive tables and heat map.")
+    motives.add_argument(
+        "--config",
+        default="projects/krasnoyarsk_rent/rent.yaml",
+        help="Path to rent.yaml; defaults to the Krasnoyarsk project.",
+    )
 
 
 def _collect(config: RentConfig, args: argparse.Namespace) -> int:
@@ -132,10 +145,32 @@ def _report(config: RentConfig) -> int:
     )
     write_plots(ads, config.out_dir)
     write_readme(config.out_dir, quality, config)
+    if _motives(config) != 0:
+        return 2
 
     for name, path in paths.items():
         print(f"{name}: {path}")
     print(f"Таблицы и графики: {config.out_dir}")
+    return 0
+
+
+def _motives(config: RentConfig) -> int:
+    """Мотивы по районам: читает основную выборку, пишет таблицы, карту и сводку."""
+    path = config.out_dir / "ads_clean.csv"
+    if not path.is_file():
+        print(f"Нет таблицы {path}. Сначала запустите rent build и rent report.", file=sys.stderr)
+        return 2
+    ads = pd.read_csv(path, low_memory=False)
+    paths = write_motive_artifacts(ads, config.out_dir)
+    quality = json.loads(paths["quality"].read_text(encoding="utf-8"))
+    print(
+        f"Свободных текстов: {quality['free_texts']} из {quality['ads']}; "
+        f"кодов: {quality['codes']}; шаблонных: {quality['template_share']:.1%}"
+    )
+    if quality["thin_districts"]:
+        print(f"Мало объявлений: {', '.join(quality['thin_districts'])}")
+    for name, target in paths.items():
+        print(f"{name}: {target}")
     return 0
 
 
@@ -150,6 +185,8 @@ def rent_main(args: argparse.Namespace) -> int:
             return _build(config)
         if command == "report":
             return _report(config)
+        if command == "motives":
+            return _motives(config)
         print(f"Неизвестная команда rent: {command}", file=sys.stderr)
         return 2
     except (ConfigError, FileNotFoundError) as exc:
