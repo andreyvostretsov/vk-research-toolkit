@@ -14,7 +14,19 @@ import pandas as pd
 
 from src.rent.hedonic import _dummies, analysis_sample
 
-GAP_COLUMNS = ["pair", "window", "gap_pct", "explained_pct", "lo_pct", "hi_pct", "n_a", "n_b"]
+GAP_COLUMNS = [
+    "pair",
+    "window",
+    "sample",
+    "gap_pct",
+    "explained_pct",
+    "unexplained_pct",
+    "lo_pct",
+    "hi_pct",
+    "n_a",
+    "n_b",
+    "thin",
+]
 
 # Меньше тысячи объявлений в районе (признаков на район) — разложение слишком шумное, чтобы его печатать.
 MIN_DISTRICT_ROWS = 1000
@@ -58,11 +70,15 @@ def decompose_gap(
     window: tuple[str, str] | None = None,
     boot: int = 2000,
     seed: int = 20261205,
+    min_rows: int = MIN_DISTRICT_ROWS,
+    sample: str = "all",
 ) -> pd.DataFrame:
     """Разрыв между районами А и Б: процент, объяснённая доля и интервал по месяцам.
 
     `gap_pct` — насколько район А дороже Б при текущем составе объявлений;
     `explained_pct` — какая часть разрыва объясняется составом (площадь, комнаты).
+    `min_rows` опускают ниже порога только для проверки чувствительности: такая
+    строка помечается `thin` и в выводы не идёт.
     """
     frame = analysis_sample(ads)
     if frame.empty:
@@ -72,7 +88,7 @@ def decompose_gap(
         frame = frame[(frame["month"].astype(str) >= window[0]) & (frame["month"].astype(str) <= window[1])]
     group_a = (frame["district"].astype(str) == str(district_a)).to_numpy()
     n_a, n_b = int(group_a.sum()), int((~group_a).sum())
-    if n_a < MIN_DISTRICT_ROWS or n_b < MIN_DISTRICT_ROWS:
+    if n_a < min_rows or n_b < min_rows:
         return pd.DataFrame(columns=GAP_COLUMNS)
     y = np.log(frame["price_rub"].to_numpy(dtype=float))
     x = _features(frame)
@@ -97,11 +113,14 @@ def decompose_gap(
     row = {
         "pair": f"{district_a} — {district_b}",
         "window": f"{window[0]}..{window[1]}" if window is not None else "all",
+        "sample": sample,
         "gap_pct": float((np.exp(total) - 1) * 100),
         "explained_pct": point,
+        "unexplained_pct": 100 - point,
         "lo_pct": lo,
         "hi_pct": hi,
         "n_a": n_a,
         "n_b": n_b,
+        "thin": bool(n_a < MIN_DISTRICT_ROWS or n_b < MIN_DISTRICT_ROWS),
     }
     return pd.DataFrame([row], columns=GAP_COLUMNS)

@@ -328,12 +328,21 @@ def motives_frame():
 
 def test_motive_artifacts_are_written(tmp_path):
     paths = write_motive_artifacts(motives_frame(), tmp_path)
-    for key in ("motives_district", "motives_year", "motives_matrix", "quality", "figure"):
+    for key in (
+        "motives_district",
+        "motives_year",
+        "motives_matrix",
+        "restrictions",
+        "phrases",
+        "quality",
+        "figure",
+    ):
         assert paths[key].exists(), key
     quality = json.loads(paths["quality"].read_text(encoding="utf-8"))
     assert quality["free_texts"] == 20
     assert quality["codes"] == 12
     assert quality["thin_districts"] == ["А", "Б"]
+    assert quality["no_district"] == 0
     assert paths["motives_matrix"].read_text(encoding="utf-8").startswith("district,")
 
 

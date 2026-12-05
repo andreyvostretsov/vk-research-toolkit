@@ -33,11 +33,13 @@ from .aggregate import (  # noqa: E402
 from .clean import clean_ads  # noqa: E402
 from .config import ConfigError  # noqa: E402
 from .decompose import decompose_gap  # noqa: E402
+from .diffwords import DIFF_COLUMNS, differential_phrases  # noqa: E402
 from .hedonic import area_curve, effect_table, motive_effects, rooms_premium  # noqa: E402
 from .motives import (  # noqa: E402
     FREE,
     MOTIVE_CODES,
     MOTIVE_TITLES,
+    RESTRICTION,
     add_motives_column,
     motive_matrix,
     motive_shares,
@@ -440,9 +442,16 @@ def write_readme(out_dir: Path | str, quality: dict, config: Any = None) -> Path
         "- `rent_validation.csv` — сверка 2025–2026 по группам, включая дополнительную.",
         "- `rent_motives_district.csv`, `rent_motives_year.csv`, `rent_motives_matrix.csv` —",
         "  доля объявлений с мотивом по районам и двухлетним окнам, с интервалами Уилсона.",
-        "- `motive_effects.csv` — надбавка к ставке за каждый мотив при том же контроле, что у признаков.",
+        "- `rent_motives_restrictions.csv` — те же доли для ограничений («только без животных»),",
+        "  отдельно от удобств: это разные утверждения о рынке.",
+        "- `rent_motives_phrases.csv` — дифференциальная лексика: что каждый район говорит о себе",
+        "  чаще остальных (лог-отношение шансов с априорным Дирихле, только свободные тексты).",
+        "- `motive_effects.csv` — надбавка к ставке за каждый мотив при том же контроле, что у",
+        "  признаков; по две строки на мотив — свободные тексты и все объявления (проверка",
+        "  чувствительности к формату публикации).",
         "- `rent_gap.csv` — разложение разрыва Свердловский—Ленинский: сколько даёт состав,",
-        "  сколько остаётся на сам район, с интервалом по месяцам.",
+        "  сколько остаётся на сам район. Окно «недавно» — 24 месяца: за 12 месяцев у Ленинского",
+        "  меньше тысячи объявлений, а строка по свободным текстам помечена `thin`.",
         "- `rent_motives.png`, `motives_quality.json` — тепловая карта мотивов и знаменатели разметки.",
         "- `quality.json` — знаменатели и покрытие разбора.",
         "",
@@ -460,6 +469,27 @@ def write_readme(out_dir: Path | str, quality: dict, config: Any = None) -> Path
 
 
 MOTIVE_PAIR = ("Свердловский", "Ленинский")
+PHRASE_LIMIT = 15
+# Дифференциальная лексика первой ловит не смысл, а шапку объявления: название района,
+# слово «цена» и город. Такие фразы в таблицу не идут — они есть у всех.
+PHRASE_STOPWORDS = ("цена", "рублей", "руб", "адрес", "красноярск", "район", "р н", "квартира")
+
+
+def district_phrases(frame: pd.DataFrame, name: str) -> pd.DataFrame:
+    """Что район говорит о себе чаще остальных, без шапки объявления."""
+    table = differential_phrases(frame, target=str(name), limit=200)
+    if table.empty:
+        return table
+    pattern = "|".join([str(name).lower(), *PHRASE_STOPWORDS])
+    kept = table[~table["phrase"].str.contains(pattern, regex=True)]
+    return kept.head(PHRASE_LIMIT).reset_index(drop=True)
+
+
+def free_only(frame: pd.DataFrame) -> pd.DataFrame:
+    """Строки со свободным текстом: только там мотив мог быть назван."""
+    if "text" not in frame.columns:
+        return frame
+    return frame[[text_kind(text) == FREE for text in frame["text"]]]
 
 
 def _period(month: object) -> str:
@@ -523,24 +553,36 @@ def write_motive_artifacts(ads: pd.DataFrame, out_dir: Path | str) -> dict[str, 
     frame = add_motives_column(ads)
     if "month" in frame.columns:
         frame["period"] = frame["month"].map(_period)
+    free_frame = free_only(frame)
     district = motive_shares(frame, by="district")
     year = motive_shares(frame, by=("district", "period")) if "period" in frame.columns else pd.DataFrame()
+    restrictions = motive_shares(frame, by="district", polarity=RESTRICTION)
     matrix = motive_matrix(district)
-    effects = motive_effects(frame)
-    gap = decompose_gap(frame, *MOTIVE_PAIR)
+    effects = pd.concat([motive_effects(frame), motive_effects(frame, kind=None)], ignore_index=True)
+    gaps = [decompose_gap(frame, *MOTIVE_PAIR, sample="all")]
     window = recent_window(frame)
     if window is not None:
-        gap = pd.concat([gap, decompose_gap(frame, *MOTIVE_PAIR, window=window)], ignore_index=True)
+        gaps.append(decompose_gap(frame, *MOTIVE_PAIR, window=window, sample="all"))
+    # Проверка «не портал ли даёт разрыв»: те же районы только на свободных текстах.
+    # Порог в тысячу там не набрать, поэтому строка помечена `thin` и в выводы не идёт.
+    gaps.append(decompose_gap(free_frame, *MOTIVE_PAIR, min_rows=300, sample="free"))
+    gap = pd.concat(gaps, ignore_index=True)
+    phrases = [
+        district_phrases(free_frame, str(name)) for name in district["district"].dropna().unique()
+    ] if not district.empty else []
+    phrases_table = pd.concat(phrases, ignore_index=True) if phrases else pd.DataFrame(columns=DIFF_COLUMNS)
     paths = {
         "motives_district": _write_csv(district, target / "rent_motives_district.csv"),
         "motives_year": _write_csv(year, target / "rent_motives_year.csv"),
         "motives_matrix": _write_csv(matrix.reset_index() if not matrix.empty else matrix, target / "rent_motives_matrix.csv"),
+        "restrictions": _write_csv(restrictions, target / "rent_motives_restrictions.csv"),
+        "phrases": _write_csv(phrases_table, target / "rent_motives_phrases.csv"),
         "motive_effects": _write_csv(effects, target / "motive_effects.csv"),
         "gap": _write_csv(gap, target / "rent_gap.csv"),
         "figure": _save(motives_figure(matrix), target / "rent_motives.png"),
     }
     total = len(frame)
-    free = int(sum(text_kind(text) == FREE for text in frame["text"])) if "text" in frame.columns else 0
+    free = len(free_frame)
     ambiguous = 0
     for hits in frame["motives"]:
         polarities: dict[str, set[str]] = {}
@@ -549,7 +591,7 @@ def write_motive_artifacts(ads: pd.DataFrame, out_dir: Path | str) -> dict[str, 
         if any(len(values) > 1 for values in polarities.values()):
             ambiguous += 1
     thin = sorted(district.loc[district["thin"], "district"].astype(str).unique()) if not district.empty else []
-    no_district = int(frame["district"].isna().sum()) if "district" in frame.columns else 0
+    no_district = int(free_frame["district"].isna().sum()) if "district" in free_frame.columns else 0
     quality = {
         "ads": total,
         "free_texts": free,

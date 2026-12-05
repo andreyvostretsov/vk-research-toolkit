@@ -67,6 +67,22 @@ def test_size_difference_is_explained_by_composition():
     assert row["lo_pct"] < row["hi_pct"]
 
 
+def test_gap_reports_unexplained_share_and_sample():
+    table = decompose_gap(level_gap(), "А", "Б", boot=20, sample="all")
+    row = table.iloc[0]
+    assert row["sample"] == "all"
+    assert row["unexplained_pct"] == pytest.approx(100 - row["explained_pct"])
+    assert row["thin"] == False  # noqa: E712 — булев столбец
+
+
+def test_lowered_threshold_marks_the_row_thin():
+    frame = level_gap()
+    small = frame[frame["month"] <= "2025-02"]
+    assert decompose_gap(small, "А", "Б", boot=10).empty
+    row = decompose_gap(small, "А", "Б", boot=10, min_rows=300).iloc[0]
+    assert row["thin"] == True  # noqa: E712
+
+
 def test_window_trims_months():
     table = decompose_gap(level_gap(), "А", "Б", window=("2025-01", "2025-05"), boot=20)
     row = table.iloc[0]

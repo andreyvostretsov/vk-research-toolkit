@@ -142,3 +142,17 @@ def test_template_posts_are_ignored():
     expensive["price_rub"] = expensive["price_rub"] * 2
     table = motive_effects(pd.concat([frame, expensive], ignore_index=True), codes=["parking"])
     assert 10 < table.iloc[0]["effect_pct"] < 20
+
+
+def test_effects_can_show_the_all_ads_sensitivity():
+    frame = motive_frame()
+    expensive = frame.head(200).copy()
+    expensive["text"] = "Цена: 20000 Адрес: Мира ☎ 8-900"
+    expensive["price_rub"] = expensive["price_rub"] * 2
+    table = motive_effects(
+        pd.concat([frame, expensive], ignore_index=True), codes=["parking"], kind=None
+    )
+    row = table.iloc[0]
+    assert row["sample"] == "all"
+    assert row["n"] == 240
+    assert row["effect_pct"] < 0
