@@ -46,6 +46,12 @@ projects/*/data/rent/external/raw/
 # Notebooks
 .ipynb_checkpoints/
 
+# Local workspace
+.idea/
+.vscode/
+scratch/
+.superpowers/
+
 # OS
 Thumbs.db
 .DS_Store
