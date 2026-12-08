@@ -1,21 +1,42 @@
-# VK Research Toolkit
+# Аренда жилья в Красноярске по объявлениям VK
 
-Учебный исследовательский проект: сбор публичных данных VK и анализ дискурса
-без привязки к одной теме. Тема задаётся файлами проекта в `projects/<name>/`,
-а не правкой Python-кода.
+Исследовательский проект: как менялась аренда квартир в Красноярске в 2021–2026
+годах. Источник — объявления в открытых VK-группах города; из текста постов
+извлекаются цена, площадь, комнатность, район, улица и мотивы («школа рядом»,
+«можно с кошкой»). Дальше считаются ставки, разрывы между районами и проверка
+того, чем этот разрыв объясняется.
 
-Текущий профиль — русскоязычная миграция в Грузию (Тбилиси). Его можно
-использовать как пример и как основу для новой темы.
+## Данные
 
-## Что уже есть
+| Что | Сколько |
+| --- | --- |
+| Период | 2021-11-01 … 2026-10-31 |
+| Постов собрано | 174 631 |
+| Объявлений жилой аренды | 136 938 |
+| Основная выборка после чистки | 75 308 |
 
-- единый CLI: `discover`, `collect`, `analyze`;
-- автоматический поиск сообществ VK по ключевым словам;
-- сбор постов и комментариев;
-- чистка текста, определение языка, анонимизация автора;
-- темы (TF-IDF + KMeans), тональность, произвольные словарные метки и сущности;
-- экспорт таблиц, JSON-метрик и графиков;
-- тесты на конфиг, профили, пайплайн, discovery и CLI.
+- Группы: `besposrednika_krsk`, `arendav24`, `club80318218`, `kras_arenda`,
+  `find.home.krasnoyarsk`; дополнительная для сверки — `arenda_in_krasnoyarsk`.
+- Чистая выборка — квартиры, длительный срок, Красноярск, без дублей.
+- Внешние ряды для проверки объяснений: ключевая ставка ЦБ, ипотека по краю,
+  ИПЦ, ввод жилья. Ссылки и способ расчёта — в
+  `projects/krasnoyarsk_rent/data/rent/external/SOURCES.md`.
+
+Сырые данные в репозиторий не попадают: `projects/*/data/rent/{raw,out}/` в
+`.gitignore`. Всё собирается командами ниже.
+
+## Что считается
+
+- медианная ставка за месяц и цена за м², динамика по месяцам;
+- комнатность и отдельные сегменты: комнаты, посуточная аренда;
+- районы города и разрыв Свердловский—Ленинский, включая разложение разрыва
+  (сколько даёт состав выборки, сколько остаётся на сам район);
+- мотивы — 12 кодов: школа, парк, транспорт, парковка, животные, мебель, ремонт,
+  инфраструктура, тихий двор, балкон, работа/учёба, без залога. Считаются доли по
+  районам с интервалами Уилсона, надбавка к ставке при том же контроле и
+  дифференциальная лексика районов (лог-отношение шансов с априорным Дирихле);
+- сезонность, состав корзины и фиксированный индекс ставки;
+- проверка объяснений роста: ставка ЦБ, ипотека, инфляция, ввод жилья.
 
 ## Установка
 
@@ -27,21 +48,8 @@ python -m pip install --upgrade pip
 pip install -r requirements.txt
 ```
 
-Опционально, для семантических эмбеддингов:
-
-```cmd
-pip install -r requirements-nlp.txt
-```
-
-## Настройка VK
-
-Для чтения публичных стен и комментариев достаточно **сервисного ключа**
-мини-приложения. Бизнес-аккаунт не нужен.
-
-1. Создай мини-приложение на [dev.vk.com](https://dev.vk.com).
-2. Открой настройки приложения → **Разработка → Ключи доступа**.
-3. Скопируй **сервисный ключ**.
-4. Скопируй `.env.example` в `.env` и вставь ключ:
+Нужен сервисный ключ VK: создай мини-приложение на [dev.vk.com](https://dev.vk.com),
+открой **Разработка → Ключи доступа**, скопируй ключ в `.env`:
 
 ```text
 VK_TOKEN=...
@@ -50,155 +58,55 @@ VK_API_VERSION=5.199
 
 `.env` уже в `.gitignore`.
 
-## Быстрый старт
-
-Все команды выполняются из корня проекта.
-
-### 1. Найти сообщества
+## Как воспроизвести
 
 ```cmd
-.venv\Scripts\python.exe vk_research.py discover --project projects\migration_georgia
+:: 1. собрать посты групп за период
+.venv\Scripts\python.exe vk_research.py rent collect --config projects\krasnoyarsk_rent\rent.yaml
+
+:: 2. посты -> ads.csv (цена, площадь, район, флаги)
+.venv\Scripts\python.exe vk_research.py rent build --config projects\krasnoyarsk_rent\rent.yaml
+
+:: 3. ads.csv -> таблицы, графики, quality.json
+.venv\Scripts\python.exe vk_research.py rent report --config projects\krasnoyarsk_rent\rent.yaml
+
+:: 4. мотивы районов и тепловая карта
+.venv\Scripts\python.exe vk_research.py rent motives
 ```
 
-Скрипт берёт запросы и город из `projects/migration_georgia/project.yaml`,
-собирает карточки через открытый каталог VK, отбрасывает закрытые и явно
-нерелевантные сообщества, проверяет последние посты через API и пишет
-`projects/migration_georgia/reports/group_search_results.csv`.
+Внешние ряды обновляются скриптом `scripts/fetch_rent_external.py`.
 
-Только посмотреть кандидатов, без токена и без обращений к API:
+Для новой темы есть общий сборщик VK — `discover` (поиск сообществ),
+`collect` (посты и комментарии) и `analyze` (темы, тональность, метки, сущности).
+Он настраивается файлами проекта в `projects/<name>/`, без правки Python-кода.
 
-```cmd
-.venv\Scripts\python.exe vk_research.py discover --project projects\migration_georgia --no-api
-```
+## Ноутбук
 
-Свои запросы:
+`notebooks/krasnoyarsk_rent.ipynb` — основной текст исследования: данные и разбор
+постов, география и чистка, динамика ставки, комнатность, районы, что определяет
+ставку, мотивы районов, сезонность, проверка объяснений, ограничения и два
+приложения (качество данных, воспроизводимость). Рядом лежит собранный
+`notebooks/krasnoyarsk_rent.html` — его можно открыть без Jupyter.
 
-```cmd
-.venv\Scripts\python.exe vk_research.py discover --project projects\migration_georgia ^
-  --query "релоканты Грузия" ^
-  --query "ВНЖ Грузия" ^
-  --max-candidates 40
-```
+Текст защиты на шесть минут — `docs/defence/krasnoyarsk-rent-speech.docx` и `.pdf`.
 
-Итоговая оценка: `0.6 * активность + 0.4 * релевантность`. Пометки
-`recommended` / `borderline` / `candidate` / `reject` — это фильтр, а не
-доказательство тематики. Перед сбором открой 2–3 группы и прочитай посты.
+## Выходы
 
-### 2. Собрать данные
+В `projects/krasnoyarsk_rent/data/rent/out/`, полное описание — в генерируемом
+`out/README.md`:
 
-```cmd
-.venv\Scripts\python.exe vk_research.py collect --project projects\migration_georgia ^
-  --group https://vk.com/overhearge ^
-  --group https://vk.com/overheard_tbilisi ^
-  --months 24 ^
-  --max-posts 300
-```
-
-Если `--group` не указан, берутся группы из `groups:` в `project.yaml`.
-
-Результат:
-
-- `projects/migration_georgia/data/processed/vk_comments_full.csv` — все поля;
-- `projects/migration_georgia/data/processed/vk_comments.csv` — 4 колонки
-  `datetime,author,group,comment` для пайплайна;
-- `projects/migration_georgia/data/processed/collection_log.json` — параметры;
-- `projects/migration_georgia/data/raw/vk/<group>/` — сырые JSON.
-
-### 3. Запустить анализ
-
-```cmd
-.venv\Scripts\python.exe vk_research.py analyze --project projects\migration_georgia
-```
-
-Можно передать другой CSV:
-
-```cmd
-.venv\Scripts\python.exe vk_research.py analyze --project projects\migration_georgia --input путь\к\файлу.csv
-```
-
-## Новый проект
-
-Скопируй каталог и переименуй:
-
-```cmd
-xcopy /E /I projects\migration_georgia projects\my_topic
-```
-
-Затем отредактируй:
-
-- `project.yaml` — имя, запросы, город, пути, список этапов и анализов;
-- `labels.yaml` — свои категории и ключевые слова;
-- `gazetteer.yaml` — свои места или сущности;
-- `relevance.yaml` — что считать релевантным, что исключать;
-- `sentiment.yaml` — словари тональности.
-
-После этого запускай те же три команды с `--project projects\my_topic`.
-Python-код менять не нужно.
-
-### Как устроен `project.yaml`
-
-```yaml
-name: migration_georgia
-timezone: Asia/Tbilisi
-languages: [ru, en]
-city: Тбилиси
-city_id: 1965294
-
-queries: [Тбилиси, Грузия, переезд]
-groups: []
-
-input_csv: data/processed/vk_comments.csv
-output_dir: data/output
-raw_dir: data/raw/vk
-reports_dir: reports
-
-relevance: relevance.yaml
-labels: labels.yaml
-gazetteer: gazetteer.yaml
-sentiment: sentiment.yaml
-
-enrichment: [topics, sentiment, labels, entities]
-analysis: [topic_distribution, label_distribution, entity_frequency]
-
-runtime:
-  aggregation_mode: message
-  min_text_length: 5
-  n_topics: 10
-  embedding_backend: tfidf
-  random_state: 42
-```
-
-`labels`, `gazetteer` и `sentiment` можно не указывать, если соответствующий
-этап не включён. `topics` в MVP обязателен.
-
-## Выходы анализа
-
-В `data/output/`:
-
-- `documents_enriched.csv` — документы с темой, тональностью, метками и сущностями;
-- `topic_distribution.csv`, `temporal_dynamics.csv`, `group_comparison.csv`;
-- `label_<name>_distribution.csv`, `label_<name>_temporal.csv`,
-  `label_<name>_by_group.csv` — например, `label_driver_distribution.csv`;
-- `entity_frequency.csv`, `entity_by_group.csv`, `entity_sentiment.csv`,
-  `entity_topics.csv`;
-- `metrics.json`, `topic_labels.json`, `config_resolved.json`;
-- `texts_by_entity/` — выборки текстов по сущностям.
-
-## Режимы агрегации
-
-В `runtime` проекта:
-
-- `aggregation_mode: window` — документы по часовым окнам;
-- `aggregation_mode: message` — одна строка на комментарий.
-
-Для коротких комментариев и анализа авторов/мест лучше `message`, для тем —
-сравни оба режима.
-
-## Эмбеддинги
-
-- `tfidf` — по умолчанию, быстро, только scikit-learn;
-- `hash` — без зависимостей, для smoke-тестов;
-- `sentence-transformers` — семантика, требует `requirements-nlp.txt`.
+- `ads.csv`, `ads_clean.csv` — все объявления и основная выборка;
+- `rent_monthly.csv`, `rent_by_district.csv`, `rent_by_rooms.csv`,
+  `rent_rooms_segment.csv`, `rent_daily.csv`;
+- `rent_seasonality.csv`, `rent_composition.csv`, `rent_index.csv`,
+  `rent_validation.csv`;
+- `rent_motives_district.csv`, `rent_motives_year.csv`, `rent_motives_matrix.csv`,
+  `rent_motives_restrictions.csv`, `rent_motives_phrases.csv`, `motive_effects.csv`,
+  `rent_gap.csv`;
+- `rent_motives.png`, `rent_districts.png`, `rent_monthly.png`,
+  `rent_seasonality.png`, `rent_composition.png`;
+- `quality.json`, `motives_quality.json`, `motives_codebook.md`,
+  `motives_coding_sample.csv`.
 
 ## Тесты
 
@@ -206,39 +114,43 @@ runtime:
 .venv\Scripts\python.exe -m pytest -q
 ```
 
+240 тестов: разбор объявлений, геокодирование по улицам, чистка и флаги, метрики,
+отчёт, мотивы, каппа разметки, сборщик VK и CLI.
+
 ## Структура
 
 ```text
-projects/<name>/    project.yaml, словари, данные и отчёты проекта
-src/                сборщик, профили, этапы и аналитический пайплайн
-scripts/            обёртки над старыми командами (устаревают)
-tests/              тесты
-docs/               словарь данных и проектные заметки
-configs/            старый конфиг (устарел)
+notebooks/            ноутбук исследования и собранный HTML
+docs/defence/         текст и сборка речи на защиту
+projects/             настройки и данные исследовательских проектов
+src/rent/             сбор постов, разбор объявлений, гео, таблицы, мотивы, отчёт
+src/                  общий слой: VK-клиент, профили, этапы, пайплайн
+scripts/              разовые скрипты: внешние ряды, сверка разметки, обёртки
+tests/                тесты
+configs/              старые настройки сборщика, не используются
 ```
 
-## Устаревшие команды
+## Ограничения
 
-Старые `configs/config.yaml`, `configs/groups.yaml`, `configs/search_queries.txt`
-и скрипты `scripts\collect_vk.py`, `scripts\search_vk_groups.py`,
-`scripts\rank_vk_groups.py`, `run_pipeline.py` оставлены для совместимости.
-Новые команды — только через `vk_research.py`.
-
-## Ограничения baseline
-
-- тональность — маленький словарь, без контекста и отрицаний;
-- метки — regex по ключевым словам, а не понимание смысла;
-- темы — KMeans по TF-IDF, число тем фиксировано;
-- сущности — словарь, без NER и геокодирования;
-- VK — единственный источник, без Telegram/YouTube;
-- выборка групп не репрезентативна;
-- VK API отдаёт только текущие комментарии.
+- это запрашиваемые ставки, а не цены сделок: торг и реальные сделки по
+  объявлениям не видны;
+- удалённые объявления в историю не попадают, выборка смещена в сторону
+  выживших постов;
+- группы пересекаются, дубли помечены и исключены из медиан;
+- район определяется по тексту объявления, поэтому часть адресов теряется
+  (покрытие и конфликты — в `quality.json`);
+- реклама и перепосты агентств могли попасть в выборку;
+- VK — единственный источник, без Telegram и сайтов-агрегаторов;
+- мотивы размечены словарём по ключевым словам, а не пониманием смысла;
+  полярность («можно с кошкой» / «только без животных») разводится только
+  на этапе анализа.
 
 Эти ограничения нужно явно писать в отчёте. Следующие шаги — ручная разметка
-100–200 сообщений, проверка kappa/F1 и замена одного слоя на более сильный метод.
+200 объявлений с каппой (протокол в `motives_codebook.md`) и замена одного слоя
+на более сильный метод.
 
-## Академическая честность
+## Инструменты
 
-Код проекта использует модули и идеи Migration Research Stand. При сдаче работы
-укажи это в разделе «Инструменты» и опиши, что именно было перенесено и что
-изменено.
+Часть кода выросла из шаблона Migration Research Stand: оттуда взяты идеи
+структуры исследовательского проекта и общий слой сбора данных. При сдаче укажи
+это в разделе «Инструменты» и опиши, что именно было перенесено и что изменено.
