@@ -88,8 +88,6 @@ VK_API_VERSION=5.199
 приложения (качество данных, воспроизводимость). Рядом лежит собранный
 `notebooks/krasnoyarsk_rent.html` — его можно открыть без Jupyter.
 
-Текст защиты на шесть минут — `docs/defence/krasnoyarsk-rent-speech.docx` и `.pdf`.
-
 ## Выходы
 
 В `projects/krasnoyarsk_rent/data/rent/out/`, полное описание — в генерируемом
@@ -121,7 +119,6 @@ VK_API_VERSION=5.199
 
 ```text
 notebooks/            ноутбук исследования и собранный HTML
-docs/defence/         текст и сборка речи на защиту
 projects/             настройки и данные исследовательских проектов
 src/rent/             сбор постов, разбор объявлений, гео, таблицы, мотивы, отчёт
 src/                  общий слой: VK-клиент, профили, этапы, пайплайн
